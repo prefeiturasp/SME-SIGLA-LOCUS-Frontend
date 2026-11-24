@@ -39,7 +39,11 @@ export type FiltrosServidores = {
   retornoAfastamento?: Dayjs | null;
 };
 
+const DESCRICAO_PADRAO_FILTROS_SERVIDORES =
+  "Consulte as informações dos servidores com perfis ativos na SME. Se necessário, utilize os filtros para refinar a sua busca.";
+
 export interface CardFormFiltrosServidoresProps {
+  descricao?: string;
   aoBuscar?: (filtros: FiltrosServidores) => void;
   aoLimpar?: () => void;
 }
@@ -55,6 +59,7 @@ function temPeloMenosUmFiltro(valores: FiltrosServidores): boolean {
 }
 
 export function CardFormFiltrosServidores({
+  descricao = DESCRICAO_PADRAO_FILTROS_SERVIDORES,
   aoBuscar,
   aoLimpar,
 }: CardFormFiltrosServidoresProps) {
@@ -65,10 +70,7 @@ export function CardFormFiltrosServidores({
   return (
     <Card>
       <TituloFiltroServidores>Filtrar servidores</TituloFiltroServidores>
-      <Paragraph>
-        Consulte as informações dos servidores com perfis ativos na SME. Se
-        necessário, utilize os filtros para refinar a sua busca.
-      </Paragraph>
+      <Paragraph>{descricao}</Paragraph>
 
       <Form
         form={form}
