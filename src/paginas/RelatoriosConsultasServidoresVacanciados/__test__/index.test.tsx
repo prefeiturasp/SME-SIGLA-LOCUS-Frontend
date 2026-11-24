@@ -28,6 +28,18 @@ function renderPagina() {
   );
 }
 
+async function buscarServidores() {
+  await userEvent.type(screen.getByLabelText("Nome do servidor"), "Maria");
+  await userEvent.click(screen.getByRole("button", { name: /Buscar/ }));
+  await screen.findByRole("button", { name: "Personalizar colunas" });
+}
+
+function rodapePainel() {
+  return document.querySelector(
+    ".ant-drawer-open .ant-drawer-footer",
+  ) as HTMLElement;
+}
+
 async function aguardarPainelFechado() {
   await waitFor(() =>
     expect(document.querySelector(".ant-drawer-open")).not.toBeInTheDocument(),
@@ -52,29 +64,128 @@ describe("ServidoresVacanciados", () => {
     ).toBeInTheDocument();
   });
 
-  it("abre e fecha o painel de mais detalhes pelo botao do cabecalho", async () => {
+  it("renderiza o formulario de filtros de servidores", () => {
     renderPagina();
+
+    expect(
+      screen.getByRole("heading", { name: "Filtrar servidores" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Consulte as informações dos servidores com perfis vacanciados na SME. Se necessário, utilize os filtros para refinar a sua busca.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Nome do servidor")).toBeInTheDocument();
+    expect(screen.getByLabelText("R.F")).toBeInTheDocument();
+    expect(screen.getByLabelText("CPF")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Limpar filtros" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Buscar/ })).toBeInTheDocument();
+  });
+
+  it("exige ao menos um filtro ao buscar", async () => {
+    renderPagina();
+
+    await userEvent.click(screen.getByRole("button", { name: /Buscar/ }));
+
+    expect(
+      await screen.findByText("Preencha pelo menos um campo para buscar."),
+    ).toBeInTheDocument();
+  });
+
+  it("limpa o alerta de filtro obrigatorio", async () => {
+    renderPagina();
+
+    await userEvent.click(screen.getByRole("button", { name: /Buscar/ }));
+    expect(
+      await screen.findByText("Preencha pelo menos um campo para buscar."),
+    ).toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Limpar filtros" }),
+    );
+
+    await waitFor(() =>
+      expect(
+        screen.queryByText("Preencha pelo menos um campo para buscar."),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it("mostra a tabela apos a busca com resultados", async () => {
+    renderPagina();
+    await buscarServidores();
+
+    expect(screen.getByText("Maria Silva Santos")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Personalizar colunas" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Exportar relatório" }),
+    ).toBeInTheDocument();
+  });
+
+  it("nao abre painel ao clicar em personalizar colunas", async () => {
+    renderPagina();
+    await buscarServidores();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Personalizar colunas" }),
+    );
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("mostra mensagem quando nenhum servidor e encontrado", async () => {
+    renderPagina();
+
+    await userEvent.type(
+      screen.getByPlaceholderText("Exemplo: João da Silva"),
+      "Nome Inexistente Xyz",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Buscar" }));
+
+    expect(
+      await screen.findByText("Não encontramos dados para esta busca"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Experimente remover alguns filtros ou selecionar outros critérios de busca.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Exportar relatório" }),
+    ).toBeInTheDocument();
+  });
+
+  it("abre e fecha o painel de mais detalhes pela linha da tabela", async () => {
+    renderPagina();
+    await buscarServidores();
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
-    await userEvent.click(
-      screen.getByRole("button", { name: "Mais detalhes" }),
-    );
+    const [, segundoBotao] = screen.getAllByRole("button", {
+      name: "Mais detalhes",
+    });
+    await userEvent.click(segundoBotao);
 
     const painel = await screen.findByRole("dialog");
-    expect(within(painel).getByText("Mais detalhes")).toBeInTheDocument();
+    const identificacao = within(painel).getByRole("region", {
+      name: "Identificação do servidor",
+    });
     expect(
-      within(painel).getByText("Identificação do servidor"),
+      within(identificacao).getByText("Maria Oliveira Costa"),
     ).toBeInTheDocument();
+    expect(
+      within(identificacao).queryByText("Maria Silva Santos"),
+    ).not.toBeInTheDocument();
     expect(
       within(painel).getByText("Atualização cadastral e afastamento"),
     ).toBeInTheDocument();
 
-    const rodape = document.querySelector(
-      ".ant-drawer-open .ant-drawer-footer",
-    ) as HTMLElement;
     await userEvent.click(
-      within(rodape).getByRole("button", { name: "Fechar" }),
+      within(rodapePainel()).getByRole("button", { name: "Fechar" }),
     );
 
     await aguardarPainelFechado();
