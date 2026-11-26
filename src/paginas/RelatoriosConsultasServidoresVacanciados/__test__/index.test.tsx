@@ -34,6 +34,14 @@ async function buscarServidores() {
   await screen.findByRole("button", { name: "Personalizar colunas" });
 }
 
+function titulosCabecalho() {
+  const cabecalho = document.querySelector(".ant-table-thead") as HTMLElement;
+  return within(cabecalho)
+    .getAllByRole("columnheader")
+    .map((celula) => celula.textContent)
+    .filter(Boolean);
+}
+
 function rodapePainel() {
   return document.querySelector(
     ".ant-drawer-open .ant-drawer-footer",
@@ -126,15 +134,80 @@ describe("ServidoresVacanciados", () => {
     ).toBeInTheDocument();
   });
 
-  it("nao abre painel ao clicar em personalizar colunas", async () => {
+  it("personaliza as colunas da tabela ao salvar", async () => {
     renderPagina();
     await buscarServidores();
+
+    expect(titulosCabecalho()).toEqual([
+      "Nome",
+      "R.F",
+      "CPF",
+      "CL",
+      "Vínculo",
+      "Cargo atual",
+      "Função",
+    ]);
 
     await userEvent.click(
       screen.getByRole("button", { name: "Personalizar colunas" }),
     );
+    const painel = await screen.findByRole("dialog");
 
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await userEvent.click(
+      within(painel).getByRole("checkbox", { name: "Atividade" }),
+    );
+    expect(
+      within(painel).getByText(/itens padrão já estão selecionados/),
+    ).toBeInTheDocument();
+
+    await userEvent.click(within(painel).getByRole("checkbox", { name: "CPF" }));
+    await userEvent.click(
+      within(painel).getByRole("checkbox", { name: "Classificação" }),
+    );
+    await userEvent.click(
+      within(rodapePainel()).getByRole("button", { name: "Salvar" }),
+    );
+    await aguardarPainelFechado();
+
+    expect(titulosCabecalho()).toEqual([
+      "Nome",
+      "R.F",
+      "CL",
+      "Vínculo",
+      "Cargo atual",
+      "Função",
+      "Classificação",
+      "Geral",
+      "PCD",
+      "NNA",
+    ]);
+  });
+
+  it("mantem as colunas ao cancelar a personalizacao", async () => {
+    renderPagina();
+    await buscarServidores();
+
+    const colunasIniciais = titulosCabecalho();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Personalizar colunas" }),
+    );
+    const painel = await screen.findByRole("dialog");
+    await userEvent.click(within(painel).getByRole("checkbox", { name: "CPF" }));
+    await userEvent.click(
+      within(rodapePainel()).getByRole("button", { name: "Cancelar" }),
+    );
+    await aguardarPainelFechado();
+
+    expect(titulosCabecalho()).toEqual(colunasIniciais);
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Personalizar colunas" }),
+    );
+    const painelReaberto = await screen.findByRole("dialog");
+    expect(
+      within(painelReaberto).getByRole("checkbox", { name: "CPF" }),
+    ).toBeChecked();
   });
 
   it("mostra mensagem quando nenhum servidor e encontrado", async () => {
