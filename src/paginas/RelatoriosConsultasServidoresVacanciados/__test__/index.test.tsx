@@ -3,9 +3,19 @@ import userEvent from "@testing-library/user-event";
 import { App as AntdApp } from "antd";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { LayoutBase } from "@/componentes/layout/LayoutBase";
+import { COLUNAS_TABELA_SERVIDORES } from "@/paginas/RelatoriosConsultasServidoresAtivos/dados/dadosEstaticos";
 import { CAMINHOS } from "@/rotas/caminhos";
 import { ComTema } from "@/testes/renderizarComTema";
 import { ServidoresVacanciados } from "../index";
+
+const mockExportarXlsx = jest.fn();
+
+jest.mock("@/hooks/useExportarXlsx", () => ({
+  useExportarXlsx: () => ({
+    exportarXlsx: mockExportarXlsx,
+    exportando: false,
+  }),
+}));
 
 function renderPagina() {
   return render(
@@ -47,6 +57,10 @@ async function aguardarPainelFechado() {
 }
 
 describe("ServidoresVacanciados", () => {
+  beforeEach(() => {
+    mockExportarXlsx.mockClear();
+  });
+
   it("renderiza titulo e breadcrumb da tela", () => {
     renderPagina();
 
@@ -123,6 +137,44 @@ describe("ServidoresVacanciados", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Exportar relatório" }),
+    ).toBeInTheDocument();
+  });
+
+  it("exporta XLSX e mostra sucesso apos a busca", async () => {
+    mockExportarXlsx.mockResolvedValueOnce(true);
+    renderPagina();
+    await buscarServidores();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Exportar relatório" }),
+    );
+
+    expect(mockExportarXlsx).toHaveBeenCalledTimes(1);
+    expect(mockExportarXlsx).toHaveBeenCalledWith(
+      expect.arrayContaining([
+        expect.objectContaining({ nome: "Maria Silva Santos" }),
+      ]),
+      COLUNAS_TABELA_SERVIDORES,
+      "relatorio-servidores-vacanciados",
+    );
+    expect(await screen.findByText("Sucesso!")).toBeInTheDocument();
+    expect(screen.getByText("O relatório foi baixado.")).toBeInTheDocument();
+  });
+
+  it("mostra erro quando a exportacao XLSX falha", async () => {
+    mockExportarXlsx.mockRejectedValueOnce(new Error("falha"));
+    renderPagina();
+    await buscarServidores();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Exportar relatório" }),
+    );
+
+    expect(await screen.findByText("Erro!")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Não conseguimos baixar o relatório. Por favor, tente novamente!",
+      ),
     ).toBeInTheDocument();
   });
 

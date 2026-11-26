@@ -1,5 +1,7 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { CabecalhoPagina } from "@/componentes/CabecalhoPagina";
+import { useExportarXlsx } from "@/hooks/useExportarXlsx";
+import { useNotificacao } from "@/hooks/useNotificacao";
 import { ConteudoPagina } from "@/estilos";
 import { CardFormFiltrosServidores } from "@/paginas/RelatoriosConsultasServidoresAtivos/componentes/CardFormFiltrosServidores";
 import { CardServidoresSemResultados } from "@/paginas/RelatoriosConsultasServidoresAtivos/componentes/CardServidoresSemResultados";
@@ -18,6 +20,8 @@ const SEM_ACAO = () => undefined;
 
 export function ServidoresVacanciados() {
   const estado = useServidoresAtivos();
+  const { exportarXlsx, exportando } = useExportarXlsx();
+  const notificacao = useNotificacao();
 
   const colunasVisiveis = useMemo(
     () =>
@@ -26,6 +30,28 @@ export function ServidoresVacanciados() {
       ),
     [],
   );
+
+  const aoExportarRelatorio = useCallback(async () => {
+    try {
+      const exportou = await exportarXlsx(
+        estado.servidores,
+        COLUNAS_TABELA_SERVIDORES,
+        "relatorio-servidores-vacanciados",
+      );
+      if (!exportou) return;
+
+      notificacao.sucesso({
+        titulo: "Sucesso!",
+        texto: "O relatório foi baixado.",
+      });
+    } catch {
+      notificacao.erro({
+        titulo: "Erro!",
+        texto:
+          "Não conseguimos baixar o relatório. Por favor, tente novamente!",
+      });
+    }
+  }, [estado.servidores, exportarXlsx, notificacao]);
 
   return (
     <>
@@ -46,7 +72,8 @@ export function ServidoresVacanciados() {
             colunasVisiveis={colunasVisiveis}
             aoPersonalizarColunas={SEM_ACAO}
             aoVerDetalhes={estado.abrirPainelDetalhes}
-            aoExportar={SEM_ACAO}
+            exportando={exportando}
+            aoExportar={aoExportarRelatorio}
           />
         ) : null}
       </ConteudoPagina>
