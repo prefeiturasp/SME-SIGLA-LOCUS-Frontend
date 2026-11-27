@@ -8,6 +8,7 @@ import { CardServidoresSemResultados } from "./componentes/CardServidoresSemResu
 import { CardTabelaServidores } from "./componentes/CardTabelaServidores";
 import { PainelMaisDetalhes } from "./componentes/PainelMaisDetalhes";
 import { PainelPersonalizarColunas } from "./componentes/PainelPersonalizarColunas";
+import { COLUNAS_TABELA_SERVIDORES } from "./dados/dadosEstaticos";
 import { useColunasServidores } from "./hooks/useColunasServidores";
 import { useServidoresAtivos } from "./hooks/useServidoresAtivos";
 
@@ -21,7 +22,7 @@ export function ServidoresAtivos() {
     try {
       const exportou = await exportarXlsx(
         estado.servidores,
-        colunas.colunasVisiveis,
+        COLUNAS_TABELA_SERVIDORES,
         "relatorio-banco-servidores",
       );
       if (!exportou) return;
@@ -37,12 +38,7 @@ export function ServidoresAtivos() {
           "Não conseguimos baixar o relatório. Por favor, tente novamente!",
       });
     }
-  }, [
-    colunas.colunasVisiveis,
-    estado.servidores,
-    exportarXlsx,
-    notificacao,
-  ]);
+  }, [estado.servidores, exportarXlsx, notificacao]);
 
   return (
     <>

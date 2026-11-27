@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { LayoutBase } from "@/componentes/layout/LayoutBase";
 import { CAMINHOS } from "@/rotas/caminhos";
 import { ComTema } from "@/testes/renderizarComTema";
+import { COLUNAS_TABELA_SERVIDORES } from "../dados/dadosEstaticos";
 import { ServidoresAtivos } from "../index";
 
 const mockExportarXlsx = jest.fn();
@@ -105,9 +106,7 @@ describe("ServidoresAtivos", () => {
       expect.arrayContaining([
         expect.objectContaining({ nome: "Maria Silva Santos" }),
       ]),
-      expect.arrayContaining([
-        expect.objectContaining({ chave: "nome", titulo: "Nome" }),
-      ]),
+      COLUNAS_TABELA_SERVIDORES,
       "relatorio-banco-servidores",
     );
     expect(await screen.findByText("Sucesso!")).toBeInTheDocument();
