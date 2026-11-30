@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { App as AntdApp } from "antd";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { LayoutBase } from "@/componentes/layout/LayoutBase";
-import { COLUNAS_TABELA_SERVIDORES } from "@/paginas/RelatoriosConsultasServidoresAtivos/dados/dadosEstaticos";
+import { COLUNAS_TABELA_SERVIDORES_VACANCIADOS } from "@/paginas/RelatoriosConsultasServidoresAtivos/dados/dadosEstaticos";
 import { CAMINHOS } from "@/rotas/caminhos";
 import { ComTema } from "@/testes/renderizarComTema";
 import { ServidoresVacanciados } from "../index";
@@ -162,7 +162,7 @@ describe("ServidoresVacanciados", () => {
       expect.arrayContaining([
         expect.objectContaining({ nome: "Maria Silva Santos" }),
       ]),
-      COLUNAS_TABELA_SERVIDORES,
+      COLUNAS_TABELA_SERVIDORES_VACANCIADOS,
       "relatorio-servidores-vacanciados",
     );
     expect(await screen.findByText("Sucesso!")).toBeInTheDocument();
@@ -196,7 +196,7 @@ describe("ServidoresVacanciados", () => {
       "CPF",
       "CL",
       "Vínculo",
-      "Cargo atual",
+      "Último cargo",
       "Função",
     ]);
 
@@ -226,7 +226,7 @@ describe("ServidoresVacanciados", () => {
       "R.F",
       "CL",
       "Vínculo",
-      "Cargo atual",
+      "Último cargo",
       "Função",
       "Classificação",
       "Geral",

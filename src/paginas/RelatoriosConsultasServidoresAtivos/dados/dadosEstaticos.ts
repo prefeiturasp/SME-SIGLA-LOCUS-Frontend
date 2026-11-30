@@ -91,6 +91,14 @@ export const COLUNAS_TABELA_SERVIDORES: DefinicaoColunaServidor[] = [
   { chave: "lotacao", titulo: "Lotação" },
 ];
 
+/** Mesmas colunas dos ativos; em vacanciados o cargo é o último cargo. */
+export const COLUNAS_TABELA_SERVIDORES_VACANCIADOS: DefinicaoColunaServidor[] =
+  COLUNAS_TABELA_SERVIDORES.map((coluna) =>
+    coluna.chave === "cargoAtual"
+      ? { ...coluna, titulo: "Último cargo" }
+      : coluna,
+  );
+
 export const CHAVES_COLUNAS_PADRAO: ChaveColunaServidor[] = [
   "nome",
   "rf",
