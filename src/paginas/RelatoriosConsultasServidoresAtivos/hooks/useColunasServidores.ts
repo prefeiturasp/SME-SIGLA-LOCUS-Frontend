@@ -20,11 +20,9 @@ export interface EstadoColunasServidores {
   salvar: () => void;
 }
 
-const colunasPorChave = new Map(
-  COLUNAS_TABELA_SERVIDORES.map((coluna) => [coluna.chave, coluna]),
-);
-
-export function useColunasServidores(): EstadoColunasServidores {
+export function useColunasServidores(
+  colunasDefinicao: readonly DefinicaoColunaServidor[] = COLUNAS_TABELA_SERVIDORES,
+): EstadoColunasServidores {
   const [chavesVisiveis, setChavesVisiveis] = useState<ChaveColunaServidor[]>(
     CHAVES_COLUNAS_PADRAO,
   );
@@ -33,6 +31,11 @@ export function useColunasServidores(): EstadoColunasServidores {
   );
   const [alertaLimite, setAlertaLimite] = useState(false);
   const [painelAberto, setPainelAberto] = useState(false);
+
+  const colunasPorChave = useMemo(
+    () => new Map(colunasDefinicao.map((coluna) => [coluna.chave, coluna])),
+    [colunasDefinicao],
+  );
 
   const abrirPainel = useCallback(() => {
     setSelecao(chavesVisiveis);
@@ -61,7 +64,7 @@ export function useColunasServidores(): EstadoColunasServidores {
 
       setSelecao([...selecao, chave]);
     },
-    [selecao],
+    [colunasPorChave, selecao],
   );
 
   const salvar = useCallback(() => {
@@ -75,12 +78,12 @@ export function useColunasServidores(): EstadoColunasServidores {
         const coluna = colunasPorChave.get(chave);
         return coluna ? [coluna] : [];
       }),
-    [chavesVisiveis],
+    [chavesVisiveis, colunasPorChave],
   );
 
   return useMemo(
     () => ({
-      colunas: COLUNAS_TABELA_SERVIDORES,
+      colunas: colunasDefinicao as DefinicaoColunaServidor[],
       colunasVisiveis,
       selecao,
       limite: LIMITE_COLUNAS_SERVIDORES,
@@ -92,6 +95,7 @@ export function useColunasServidores(): EstadoColunasServidores {
       salvar,
     }),
     [
+      colunasDefinicao,
       colunasVisiveis,
       selecao,
       alertaLimite,
