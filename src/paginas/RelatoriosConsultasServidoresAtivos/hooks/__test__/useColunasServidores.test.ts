@@ -26,6 +26,24 @@ describe("useColunasServidores", () => {
     expect(result.current.painelAberto).toBe(false);
   });
 
+  it("aceita definicao de colunas customizada", () => {
+    const colunasCustomizadas = COLUNAS_TABELA_SERVIDORES.map((coluna) =>
+      coluna.chave === "cargoAtual"
+        ? { ...coluna, titulo: "Último cargo" }
+        : coluna,
+    );
+
+    const { result } = renderHook(() =>
+      useColunasServidores(colunasCustomizadas),
+    );
+
+    expect(result.current.colunas).toBe(colunasCustomizadas);
+    expect(
+      result.current.colunasVisiveis.find((coluna) => coluna.chave === "cargoAtual")
+        ?.titulo,
+    ).toBe("Último cargo");
+  });
+
   it("abre e fecha o painel", () => {
     const { result } = renderHook(() => useColunasServidores());
 

@@ -7,7 +7,7 @@ import { CardFormFiltrosServidores } from "@/paginas/RelatoriosConsultasServidor
 import { CardServidoresSemResultados } from "@/paginas/RelatoriosConsultasServidoresAtivos/componentes/CardServidoresSemResultados";
 import { CardTabelaServidores } from "@/paginas/RelatoriosConsultasServidoresAtivos/componentes/CardTabelaServidores";
 import { PainelPersonalizarColunas } from "@/paginas/RelatoriosConsultasServidoresAtivos/componentes/PainelPersonalizarColunas";
-import { COLUNAS_TABELA_SERVIDORES } from "@/paginas/RelatoriosConsultasServidoresAtivos/dados/dadosEstaticos";
+import { COLUNAS_TABELA_SERVIDORES_VACANCIADOS } from "@/paginas/RelatoriosConsultasServidoresAtivos/dados/dadosEstaticos";
 import { useColunasServidores } from "@/paginas/RelatoriosConsultasServidoresAtivos/hooks/useColunasServidores";
 import { useServidoresAtivos } from "@/paginas/RelatoriosConsultasServidoresAtivos/hooks/useServidoresAtivos";
 import { PainelMaisDetalhes } from "./componentes/PainelMaisDetalhes";
@@ -17,7 +17,7 @@ const DESCRICAO_FILTROS_VACANCIADOS =
 
 export function ServidoresVacanciados() {
   const estado = useServidoresAtivos();
-  const colunas = useColunasServidores();
+  const colunas = useColunasServidores(COLUNAS_TABELA_SERVIDORES_VACANCIADOS);
   const { exportarXlsx, exportando } = useExportarXlsx();
   const notificacao = useNotificacao();
 
@@ -25,7 +25,7 @@ export function ServidoresVacanciados() {
     try {
       const exportou = await exportarXlsx(
         estado.servidores,
-        COLUNAS_TABELA_SERVIDORES,
+        COLUNAS_TABELA_SERVIDORES_VACANCIADOS,
         "relatorio-servidores-vacanciados",
       );
       if (!exportou) return;
