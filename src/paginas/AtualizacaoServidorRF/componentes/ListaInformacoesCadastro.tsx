@@ -61,6 +61,9 @@ export function ListaInformacoesCadastro({
   exibirEncerramento = true,
   desabilitado = false,
 }: ListaInformacoesCadastroProps) {
+  const unidade =
+    estado.abaUnidade === "lotacao" ? estado.lotacao : estado.exercicio;
+
   const itens: CollapseProps["items"] = [
     {
       key: "dados-funcionais",
@@ -74,8 +77,17 @@ export function ListaInformacoesCadastro({
       children: (
         <CardDadosFuncionais
           registroFuncional={estado.registroFuncional}
+          cl={estado.cl}
+          vinculo={estado.vinculo}
+          cpf={estado.cpf}
+          cargoAtual={estado.cargoAtual}
+          codigoCargo={estado.codigoCargo}
           situacaoCargoBase={estado.situacaoCargoBase}
+          erroSituacao={estado.errosValidacao.situacao_funcional}
           desabilitado={desabilitado}
+          aoAlterarSituacao={(valor) =>
+            estado.alterarCampo("situacaoCargoBase", valor)
+          }
         />
       ),
     },
@@ -94,7 +106,18 @@ export function ListaInformacoesCadastro({
           tipoVaga={estado.tipoVaga}
           dataRetorno={estado.dataRetorno}
           realocado={estado.realocado}
+          erroAtividade={estado.errosValidacao.atividade}
+          erroTipoVaga={estado.errosValidacao.tipo_vaga_ocupada}
+          erroDataRetorno={estado.errosValidacao.data_retorno_afastamento}
           desabilitado={desabilitado}
+          aoAlterarAtividade={(valor) => estado.alterarCampo("atividade", valor)}
+          aoAlterarTipoVaga={(valor) => estado.alterarCampo("tipoVaga", valor)}
+          aoAlterarDataRetorno={(valor) =>
+            estado.alterarCampo("dataRetorno", valor)
+          }
+          aoAlterarRealocado={(valor) =>
+            estado.alterarCampo("realocado", valor)
+          }
         />
       ),
     },
@@ -110,9 +133,13 @@ export function ListaInformacoesCadastro({
       children: (
         <CardLotacaoExercicio
           aba={estado.abaUnidade}
-          codigoEol={estado.codigoEol}
+          unidade={unidade}
           tipoLotacao={estado.tipoLotacao}
+          erroTipoLotacao={estado.errosValidacao.tipo_lotacao}
           aoSelecionarAba={estado.selecionarAbaUnidade}
+          aoAlterarTipoLotacao={(valor) =>
+            estado.alterarCampo("tipoLotacao", valor)
+          }
           desabilitado={desabilitado}
         />
       ),
@@ -134,7 +161,19 @@ export function ListaInformacoesCadastro({
           dataConvocacao={estado.dataConvocacao}
           dataEscolha={estado.dataEscolhaConcurso}
           dataNomeacao={estado.dataNomeacao}
+          erroDataConvocacao={estado.errosValidacao.data_convocacao}
+          erroDataEscolha={estado.errosValidacao.data_escolha}
+          erroDataNomeacao={estado.errosValidacao.data_nomeacao}
           desabilitado={desabilitado}
+          aoAlterarDataConvocacao={(valor) =>
+            estado.alterarCampo("dataConvocacao", valor)
+          }
+          aoAlterarDataEscolha={(valor) =>
+            estado.alterarCampo("dataEscolhaConcurso", valor)
+          }
+          aoAlterarDataNomeacao={(valor) =>
+            estado.alterarCampo("dataNomeacao", valor)
+          }
         />
       ),
     },
@@ -152,6 +191,8 @@ export function ListaInformacoesCadastro({
           liminar={estado.liminar}
           remocao={estado.remocao}
           desabilitado={desabilitado}
+          aoAlterarLiminar={(valor) => estado.alterarCampo("liminar", valor)}
+          aoAlterarRemocao={(valor) => estado.alterarCampo("remocao", valor)}
         />
       ),
     },
@@ -168,7 +209,15 @@ export function ListaInformacoesCadastro({
         <CardReadaptacao
           tipoLaudo={estado.tipoLaudo}
           atividade={estado.atividadeReadaptacao}
+          erroTipoLaudo={estado.errosValidacao.readaptacao_tipo_laudo}
+          erroAtividade={estado.errosValidacao.readaptacao_atividade}
           desabilitado={desabilitado}
+          aoAlterarTipoLaudo={(valor) =>
+            estado.alterarCampo("tipoLaudo", valor)
+          }
+          aoAlterarAtividade={(valor) =>
+            estado.alterarCampo("atividadeReadaptacao", valor)
+          }
         />
       ),
     },
@@ -183,7 +232,12 @@ export function ListaInformacoesCadastro({
         />
       ),
       children: (
-        <CardEncerramento dataEscolha={estado.dataEscolhaEncerramento} />
+        <CardEncerramento
+          dataEscolha={estado.dataEscolhaEncerramento}
+          aoAlterarDataEscolha={(valor) =>
+            estado.alterarCampo("dataEscolhaEncerramento", valor)
+          }
+        />
       ),
     },
   ];

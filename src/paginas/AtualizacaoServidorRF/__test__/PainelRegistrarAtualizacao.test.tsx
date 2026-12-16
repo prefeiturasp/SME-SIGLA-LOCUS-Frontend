@@ -6,19 +6,14 @@ import {
   caminhoAtualizacaoRegistroFuncional,
 } from "@/rotas/caminhos";
 import { ComProvedores } from "@/testes/renderizarComTema";
-import {
-  opcoesMotivoAtualizacao,
-  servidorEstatico,
-} from "../dados/dadosEstaticos";
+import { opcoesMotivoAtualizacao } from "../dados/dadosEstaticos";
 import { AtualizacaoServidorRF } from "../index";
+
+const RF_TESTE = "1234567";
 
 function renderPagina() {
   return render(
-    <ComProvedores
-      rota={caminhoAtualizacaoRegistroFuncional(
-        servidorEstatico.registroFuncional,
-      )}
-    >
+    <ComProvedores rota={caminhoAtualizacaoRegistroFuncional(RF_TESTE)}>
       <Routes>
         <Route
           path={CAMINHOS.cadastroAtualizacaoRegistroFuncional}

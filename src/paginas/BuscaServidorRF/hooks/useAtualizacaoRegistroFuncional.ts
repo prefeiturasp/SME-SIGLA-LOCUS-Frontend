@@ -7,7 +7,10 @@ import {
   type EstadoNavegacaoBuscaServidor,
 } from "@/rotas/caminhos";
 import { API } from "@/servicos";
-import type { ServidorResumo } from "@/servicos/recursos/servidores";
+import type {
+  ServidorResumo,
+  TipoBuscaServidores,
+} from "@/servicos/recursos/servidores";
 import { resolverServidorDaBusca, textoDaSugestao } from "../utilitarios";
 
 export const MINIMO_CARACTERES_SUGESTAO = 3;
@@ -26,6 +29,7 @@ export interface EstadoAtualizacaoRegistroFuncional {
 
 export function useAtualizacaoRegistroFuncional(
   caminhoDoServidor: (rf: string) => string = caminhoAtualizacaoRegistroFuncional,
+  tipoBusca: TipoBuscaServidores = "ativos",
 ): EstadoAtualizacaoRegistroFuncional {
   const navigate = useNavigate();
   const { state } = useLocation();
@@ -59,14 +63,14 @@ export function useAtualizacaoRegistroFuncional(
       return;
     }
 
-    API.Servidores.pesquisarServidores(valor)
+    API.Servidores.pesquisarServidores(valor, undefined, tipoBusca)
       .response.then((resultado) => {
         if (consulta === ultimaConsulta.current) setSugestoes(resultado);
       })
       .catch(() => {
         if (consulta === ultimaConsulta.current) setSugestoes([]);
       });
-  }, []);
+  }, [tipoBusca]);
 
   const selecionarServidor = useCallback((servidor: ServidorResumo) => {
     ultimaConsulta.current += 1;
@@ -92,8 +96,11 @@ export function useAtualizacaoRegistroFuncional(
     setSugestoes([]);
     setBuscando(true);
     try {
-      const resultados =
-        await API.Servidores.pesquisarServidores(termoDaBusca).response;
+      const resultados = await API.Servidores.pesquisarServidores(
+        termoDaBusca,
+        undefined,
+        tipoBusca,
+      ).response;
       const resolucao = resolverServidorDaBusca(termoDaBusca, resultados);
 
       setServidorEncontrado(
@@ -114,7 +121,14 @@ export function useAtualizacaoRegistroFuncional(
     } finally {
       setBuscando(false);
     }
-  }, [termo, servidorSelecionado, notificacao, navigate, caminhoDoServidor]);
+  }, [
+    termo,
+    servidorSelecionado,
+    notificacao,
+    navigate,
+    caminhoDoServidor,
+    tipoBusca,
+  ]);
 
   return useMemo(
     () => ({

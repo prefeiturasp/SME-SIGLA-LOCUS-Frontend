@@ -1,5 +1,23 @@
 require("@testing-library/jest-dom");
 
+jest.mock("@/servicos/http", () => ({
+  __esModule: true,
+  http: {
+    get: jest.fn(),
+    patch: jest.fn(),
+    post: jest.fn(),
+    put: jest.fn(),
+    delete: jest.fn(),
+  },
+  default: {
+    get: jest.fn(),
+    patch: jest.fn(),
+    post: jest.fn(),
+    put: jest.fn(),
+    delete: jest.fn(),
+  },
+}));
+
 // react-router v7 usa TextEncoder/TextDecoder; jsdom nao os expoe por padrao.
 const { TextEncoder, TextDecoder } = require("node:util");
 if (typeof global.TextEncoder === "undefined") {

@@ -15,8 +15,13 @@ import {
   CAMINHOS,
   caminhoAtualizacaoVacanciaServidor,
 } from "@/rotas/caminhos";
+import { simularBuscaDeServidoresNoHttp } from "@/testes/mockPesquisarServidores";
 import { ComProvedores } from "@/testes/renderizarComTema";
 import { BuscaServidorVacanciado } from "../index";
+
+beforeEach(() => {
+  simularBuscaDeServidoresNoHttp();
+});
 
 const RF_GABRIEL = "1234567";
 const RF_MARIA_CLARA = "8123417";
@@ -111,8 +116,10 @@ describe("BuscaServidorVacanciado", () => {
     await userEvent.click(
       screen.getByRole("radio", { name: "Unidade de exercício" }),
     );
-    expect(screen.getByText("Precária")).toBeInTheDocument();
-    expect(screen.queryByText("Definitiva")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("radio", { name: "Unidade de exercício" }),
+    ).toBeChecked();
+    expect(screen.getByText("Definitiva")).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Nova atualização" }),
     ).not.toBeInTheDocument();

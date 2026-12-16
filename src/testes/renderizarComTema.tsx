@@ -1,5 +1,6 @@
-import type { ReactElement, ReactNode } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 import { render, type RenderOptions } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { App as AntdApp, ConfigProvider } from "antd";
 import { StyleProvider } from "@ant-design/cssinjs";
 import { MemoryRouter, type InitialEntry } from "react-router-dom";
@@ -34,14 +35,23 @@ export interface ComProvedoresProps {
 }
 
 export function ComProvedores({ children, rota = "/" }: ComProvedoresProps) {
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      }),
+  );
+
   return (
-    <ComTema>
-      <ConfigProvider theme={temaAntd}>
-        <AntdApp>
-          <MemoryRouter initialEntries={[rota]}>{children}</MemoryRouter>
-        </AntdApp>
-      </ConfigProvider>
-    </ComTema>
+    <QueryClientProvider client={queryClient}>
+      <ComTema>
+        <ConfigProvider theme={temaAntd}>
+          <AntdApp>
+            <MemoryRouter initialEntries={[rota]}>{children}</MemoryRouter>
+          </AntdApp>
+        </ConfigProvider>
+      </ComTema>
+    </QueryClientProvider>
   );
 }
 

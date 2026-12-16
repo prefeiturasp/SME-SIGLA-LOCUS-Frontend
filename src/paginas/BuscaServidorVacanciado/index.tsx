@@ -17,7 +17,10 @@ export function BuscaServidorVacanciado() {
     alterarTermo,
     selecionarServidor,
     buscarServidor,
-  } = useAtualizacaoRegistroFuncional(caminhoAtualizacaoVacanciaServidor);
+  } = useAtualizacaoRegistroFuncional(
+    caminhoAtualizacaoVacanciaServidor,
+    "vacanciados",
+  );
   const perfilReativado = usePerfilReativado();
 
   return (

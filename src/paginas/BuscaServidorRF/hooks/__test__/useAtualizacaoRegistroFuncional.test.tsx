@@ -9,13 +9,58 @@ import {
 import { ComProvedores } from "@/testes/renderizarComTema";
 import { useAtualizacaoRegistroFuncional } from "../useAtualizacaoRegistroFuncional";
 
-// Servico real, com latencia simulavel.
 jest.mock("@/servicos/recursos/servidores", () => {
   const real = jest.requireActual("@/servicos/recursos/servidores");
-  return { ...real, pesquisarServidores: jest.fn(real.pesquisarServidores) };
+  return { ...real, pesquisarServidores: jest.fn() };
 });
 
 const pesquisarMock = jest.mocked(pesquisarServidores);
+
+const SERVIDORES: ServidorResumo[] = [
+  {
+    rf: "7311452",
+    nome: "Ana Beatriz Conceição Lima",
+    cpf: "39145678201",
+  },
+  {
+    rf: "8123409",
+    nome: "Maria Aparecida dos Santos",
+    cpf: "51738204603",
+  },
+  {
+    rf: "8123417",
+    nome: "Maria Clara Souza Ribeiro",
+    cpf: "62849315704",
+  },
+  {
+    rf: "1234567",
+    nome: "Gabriel Nascimento Arantes",
+    cpf: "04578370802",
+  },
+];
+
+function filtrar(termo: string): ServidorResumo[] {
+  const limpo = termo.trim();
+  if (!limpo) return [];
+  const digitos = limpo.replace(/\D/g, "");
+  if (digitos && /^[\d.\-\s]+$/.test(limpo)) {
+    return SERVIDORES.filter(
+      (servidor) =>
+        servidor.rf.startsWith(digitos) || servidor.cpf.startsWith(digitos),
+    );
+  }
+  const nome = limpo.toLowerCase();
+  return SERVIDORES.filter((servidor) =>
+    servidor.nome.toLowerCase().includes(nome),
+  );
+}
+
+function mockPesquisarPadrao() {
+  pesquisarMock.mockImplementation((termo: string) => ({
+    response: Promise.resolve(filtrar(termo)),
+    abort: jest.fn(),
+  }));
+}
 
 function renderizarHook(rota?: InitialEntry) {
   return renderHook(() => useAtualizacaoRegistroFuncional(), {
@@ -38,7 +83,11 @@ function respostaControlada() {
 }
 
 describe("useAtualizacaoRegistroFuncional", () => {
-  afterEach(() => pesquisarMock.mockClear());
+  beforeEach(() => {
+    mockPesquisarPadrao();
+  });
+
+  afterEach(() => pesquisarMock.mockReset());
 
   it("so sugere servidores a partir de 3 caracteres", async () => {
     const { result } = renderizarHook();

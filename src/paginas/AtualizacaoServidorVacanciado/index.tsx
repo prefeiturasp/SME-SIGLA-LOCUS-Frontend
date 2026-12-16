@@ -1,7 +1,7 @@
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import ReplayOutlinedIcon from "@mui/icons-material/ReplayOutlined";
 import { Button } from "antd";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { CabecalhoPagina } from "@/componentes/CabecalhoPagina";
 import { ModalBase } from "@/componentes/ModalBase";
 import { ConteudoPagina } from "@/estilos";
@@ -15,6 +15,7 @@ import {
 } from "@/paginas/AtualizacaoServidorRF/Estilos";
 import { useDetalheServidor } from "@/paginas/AtualizacaoServidorRF/hooks/useDetalheServidor";
 import { CAMINHOS } from "@/rotas/caminhos";
+import { montarFormularioVacancia } from "./dados/formularioEstatico";
 import { useReativarPerfil } from "./hooks/useReativarPerfil";
 
 const DATA_VAZIA = "00/00/0000";
@@ -25,7 +26,11 @@ const DATAS_VACANCIA = [
 ] as const;
 
 export function AtualizacaoServidorVacanciado() {
-  const estado = useDetalheServidor();
+  const { rf = "" } = useParams();
+  const estado = useDetalheServidor({
+    carregarDoServidor: false,
+    formularioInicial: montarFormularioVacancia(rf),
+  });
   const navigate = useNavigate();
   const reativacao = useReativarPerfil(estado.registroFuncional);
 

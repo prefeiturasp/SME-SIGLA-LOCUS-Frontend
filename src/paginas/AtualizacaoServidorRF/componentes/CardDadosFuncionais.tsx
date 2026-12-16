@@ -1,21 +1,31 @@
 import { Col, Form, Row } from "antd";
 import { InputForm, SelectForm } from "@/estilos";
-import {
-  dadosFuncionaisEstaticos,
-  opcoesSituacaoCargoBase,
-  servidorEstatico,
-} from "../dados/dadosEstaticos";
+import { opcoesSituacaoCargoBase } from "../dados/dadosEstaticos";
 
 export interface CardDadosFuncionaisProps {
   registroFuncional: string;
+  cl: string;
+  vinculo: string;
+  cpf: string;
+  cargoAtual: string;
+  codigoCargo: string;
   situacaoCargoBase: string;
+  erroSituacao?: string;
   desabilitado?: boolean;
+  aoAlterarSituacao?: (valor: string) => void;
 }
 
 export function CardDadosFuncionais({
   registroFuncional,
+  cl,
+  vinculo,
+  cpf,
+  cargoAtual,
+  codigoCargo,
   situacaoCargoBase,
+  erroSituacao,
   desabilitado = false,
+  aoAlterarSituacao,
 }: CardDadosFuncionaisProps) {
   return (
     <Form layout="vertical" disabled={desabilitado}>
@@ -35,11 +45,7 @@ export function CardDadosFuncionais({
             htmlFor="cl-funcional"
             style={{ marginBottom: 16 }}
           >
-            <InputForm
-              id="cl-funcional"
-              disabled
-              value={dadosFuncionaisEstaticos.cl}
-            />
+            <InputForm id="cl-funcional" disabled value={cl} />
           </Form.Item>
         </Col>
         <Col xs={24} md={8}>
@@ -48,11 +54,7 @@ export function CardDadosFuncionais({
             htmlFor="vinculo-funcional"
             style={{ marginBottom: 16 }}
           >
-            <InputForm
-              id="vinculo-funcional"
-              disabled
-              value={dadosFuncionaisEstaticos.vinculo}
-            />
+            <InputForm id="vinculo-funcional" disabled value={vinculo} />
           </Form.Item>
         </Col>
 
@@ -62,11 +64,7 @@ export function CardDadosFuncionais({
             htmlFor="cpf-funcional"
             style={{ marginBottom: 16 }}
           >
-            <InputForm
-              id="cpf-funcional"
-              disabled
-              value={servidorEstatico.cpf}
-            />
+            <InputForm id="cpf-funcional" disabled value={cpf} />
           </Form.Item>
         </Col>
         <Col xs={24} md={8}>
@@ -75,11 +73,7 @@ export function CardDadosFuncionais({
             htmlFor="cargo-funcional"
             style={{ marginBottom: 16 }}
           >
-            <InputForm
-              id="cargo-funcional"
-              disabled
-              value={servidorEstatico.cargoAtual}
-            />
+            <InputForm id="cargo-funcional" disabled value={cargoAtual} />
           </Form.Item>
         </Col>
         <Col xs={24} md={8}>
@@ -91,7 +85,7 @@ export function CardDadosFuncionais({
             <InputForm
               id="codigo-cargo-funcional"
               disabled
-              value={servidorEstatico.codigoCargo}
+              value={codigoCargo}
             />
           </Form.Item>
         </Col>
@@ -99,13 +93,16 @@ export function CardDadosFuncionais({
         <Col span={24}>
           <Form.Item
             label="Situação funcional do cargo base"
+            validateStatus={erroSituacao ? "error" : undefined}
+            help={erroSituacao}
             style={{ marginBottom: 0 }}
           >
             <SelectForm
               aria-label="Situação funcional do cargo base"
               placeholder="Selecione"
-              value={situacaoCargoBase}
+              value={situacaoCargoBase || undefined}
               options={opcoesSituacaoCargoBase}
+              onChange={(valor) => aoAlterarSituacao?.(String(valor))}
             />
           </Form.Item>
         </Col>

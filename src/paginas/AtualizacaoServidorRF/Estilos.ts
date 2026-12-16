@@ -107,6 +107,7 @@ export const BlocoInformacoes = styled.section`
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.spacing.md}px;
+  margin-top: ${({ theme }) => theme.spacing.xl}px;
 `;
 
 export const InformacoesCadastroSecoes = styled(Collapse)`

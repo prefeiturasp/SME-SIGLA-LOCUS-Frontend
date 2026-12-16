@@ -3,8 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
 import { LayoutBase } from "@/componentes/layout/LayoutBase";
 import { CAMINHOS } from "@/rotas/caminhos";
+import { simularBuscaDeServidoresNoHttp } from "@/testes/mockPesquisarServidores";
 import { ComProvedores } from "@/testes/renderizarComTema";
 import { BuscaServidorRF } from "../index";
+
+beforeEach(() => {
+  simularBuscaDeServidoresNoHttp();
+});
 
 function renderNaCasca() {
   return render(

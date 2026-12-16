@@ -1,8 +1,10 @@
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
-import { Button } from "antd";
+import { Alert, Button, Spin } from "antd";
+import { useNavigate } from "react-router-dom";
 import { CabecalhoPagina } from "@/componentes/CabecalhoPagina";
 import { ConteudoPagina } from "@/estilos";
+import { CAMINHOS } from "@/rotas/caminhos";
 import { CardServidor } from "./componentes/CardServidor";
 import { ListaInformacoesCadastro } from "./componentes/ListaInformacoesCadastro";
 import { PainelHistoricoAtualizacoes } from "./componentes/PainelHistoricoAtualizacoes";
@@ -11,6 +13,7 @@ import { useDetalheServidor } from "./hooks/useDetalheServidor";
 import { useRegistrarAtualizacao } from "./hooks/useRegistrarAtualizacao";
 
 export function AtualizacaoServidorRF() {
+  const navigate = useNavigate();
   const estado = useDetalheServidor();
   const atualizacao = useRegistrarAtualizacao();
 
@@ -22,7 +25,13 @@ export function AtualizacaoServidorRF() {
         acoes={
           <>
             <Button
-              type="primary"
+              type="default"
+              onClick={() => navigate(CAMINHOS.cadastroAtualizacaoRF)}
+            >
+              Voltar
+            </Button>
+            <Button
+              type="default"
               icon={<AddRoundedIcon fontSize="small" />}
               onClick={atualizacao.abrir}
             >
@@ -35,13 +44,36 @@ export function AtualizacaoServidorRF() {
             >
               Histórico de atualizações
             </Button>
+            <Button
+              type="primary"
+              loading={estado.salvando}
+              disabled={estado.carregando || Boolean(estado.erroCarregamento)}
+              onClick={() => void estado.salvar()}
+            >
+              Salvar
+            </Button>
           </>
         }
       />
 
       <ConteudoPagina>
-        <CardServidor servidor={estado.servidor} />
-        <ListaInformacoesCadastro estado={estado} />
+        {estado.erroCarregamento ? (
+          <Alert
+            type="error"
+            showIcon
+            message={estado.erroCarregamento}
+            action={
+              <Button size="small" onClick={estado.recarregar}>
+                Tentar novamente
+              </Button>
+            }
+          />
+        ) : null}
+
+        <Spin spinning={estado.carregando}>
+          <CardServidor servidor={estado.servidor} />
+          <ListaInformacoesCadastro estado={estado} />
+        </Spin>
       </ConteudoPagina>
 
       <PainelRegistrarAtualizacao estado={atualizacao} />

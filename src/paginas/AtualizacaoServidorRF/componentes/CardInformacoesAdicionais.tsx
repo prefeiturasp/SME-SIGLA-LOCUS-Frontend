@@ -6,12 +6,16 @@ export interface CardInformacoesAdicionaisProps {
   liminar: boolean;
   remocao: boolean;
   desabilitado?: boolean;
+  aoAlterarLiminar?: (valor: boolean) => void;
+  aoAlterarRemocao?: (valor: boolean) => void;
 }
 
 export function CardInformacoesAdicionais({
   liminar,
   remocao,
   desabilitado = false,
+  aoAlterarLiminar,
+  aoAlterarRemocao,
 }: CardInformacoesAdicionaisProps) {
   return (
     <List itemLayout="horizontal">
@@ -24,6 +28,7 @@ export function CardInformacoesAdicionais({
             checkedChildren="Sim"
             unCheckedChildren="Não"
             aria-label="Liminar"
+            onChange={(valor) => aoAlterarLiminar?.(valor)}
           />,
         ]}
       >
@@ -45,6 +50,7 @@ export function CardInformacoesAdicionais({
             checkedChildren="Sim"
             unCheckedChildren="Não"
             aria-label="Remoção"
+            onChange={(valor) => aoAlterarRemocao?.(valor)}
           />,
         ]}
       >
