@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { BrowserRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { App as AntdApp, ConfigProvider } from "antd";
 import { ThemeProvider } from "styled-components";
 import ptBR from "antd/locale/pt_BR";
@@ -14,15 +15,19 @@ function basenameDaApp(): string | undefined {
 }
 
 export function Providers({ children }: { children: ReactNode }) {
+  const [queryClient] = useState(() => new QueryClient());
+
   return (
-    <ThemeProvider theme={tema}>
-      <GlobalStyle />
-      <ConfigProvider theme={temaAntd} locale={ptBR}>
-        <AntdApp>
-          <BrowserRouter basename={basenameDaApp()}>{children}</BrowserRouter>
-        </AntdApp>
-      </ConfigProvider>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider theme={tema}>
+        <GlobalStyle />
+        <ConfigProvider theme={temaAntd} locale={ptBR}>
+          <AntdApp>
+            <BrowserRouter basename={basenameDaApp()}>{children}</BrowserRouter>
+          </AntdApp>
+        </ConfigProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }
 

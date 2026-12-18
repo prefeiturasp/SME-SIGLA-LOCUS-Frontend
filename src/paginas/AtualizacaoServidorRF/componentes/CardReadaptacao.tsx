@@ -1,46 +1,56 @@
 import { Col, Form, Row } from "antd";
+import { Controller, useFormContext } from "react-hook-form";
 import { SelectForm } from "@/estilos";
 import {
   opcoesAtividadeReadaptacao,
   opcoesTipoLaudo,
 } from "../dados/dadosEstaticos";
+import type { FormServidorAtivo } from "../dados/mapearServidorAtivo";
 
-export interface CardReadaptacaoProps {
-  tipoLaudo?: string;
-  atividade?: string;
-  desabilitado?: boolean;
-}
+const CAMPOS_READAPTACAO = [
+  {
+    nome: "tipoLaudo",
+    rotulo: "Tipo de laudo",
+    opcoes: opcoesTipoLaudo,
+  },
+  {
+    nome: "atividadeReadaptacao",
+    rotulo: "Atividade",
+    opcoes: opcoesAtividadeReadaptacao,
+  },
+] as const;
 
-export function CardReadaptacao({
-  tipoLaudo,
-  atividade,
-  desabilitado = false,
-}: CardReadaptacaoProps) {
+export function CardReadaptacao() {
+  const { control } = useFormContext<FormServidorAtivo>();
+
   return (
-    <Form layout="vertical" disabled={desabilitado}>
-      <Row gutter={16}>
-        <Col xs={24} md={12}>
-          <Form.Item label="Tipo de laudo" style={{ marginBottom: 0 }}>
-            <SelectForm
-              aria-label="Tipo de laudo"
-              placeholder="Selecione"
-              value={tipoLaudo}
-              options={opcoesTipoLaudo}
-            />
-          </Form.Item>
+    <Row gutter={16}>
+      {CAMPOS_READAPTACAO.map((campo) => (
+        <Col xs={24} md={12} key={campo.nome}>
+          <Controller
+            name={campo.nome}
+            control={control}
+            render={({ field, fieldState }) => (
+              <Form.Item
+                label={campo.rotulo}
+                validateStatus={fieldState.error ? "error" : undefined}
+                help={fieldState.error?.message}
+                style={{ marginBottom: 0 }}
+              >
+                <SelectForm
+                  aria-label={campo.rotulo}
+                  placeholder="Selecione"
+                  value={field.value || undefined}
+                  options={[...campo.opcoes]}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                />
+              </Form.Item>
+            )}
+          />
         </Col>
-        <Col xs={24} md={12}>
-          <Form.Item label="Atividade" style={{ marginBottom: 0 }}>
-            <SelectForm
-              aria-label="Atividade"
-              placeholder="Selecione"
-              value={atividade}
-              options={opcoesAtividadeReadaptacao}
-            />
-          </Form.Item>
-        </Col>
-      </Row>
-    </Form>
+      ))}
+    </Row>
   );
 }
 

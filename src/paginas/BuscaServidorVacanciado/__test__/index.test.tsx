@@ -11,12 +11,66 @@ import {
 import { ROTULO_FECHAR_MODAL } from "@/componentes/ModalBase";
 import { AtualizacaoServidorVacanciado } from "@/paginas/AtualizacaoServidorVacanciado";
 import { BuscaServidorRF } from "@/paginas/BuscaServidorRF";
-import {
-  CAMINHOS,
-  caminhoAtualizacaoVacanciaServidor,
-} from "@/rotas/caminhos";
+import { CAMINHOS, caminhoAtualizacaoVacanciaServidor } from "@/rotas/caminhos";
+import { obterServidorAtivo } from "@/servicos/recursos/servidores";
+import { simularBuscaDeServidoresNoHttp } from "@/testes/mockPesquisarServidores";
 import { ComProvedores } from "@/testes/renderizarComTema";
 import { BuscaServidorVacanciado } from "../index";
+
+jest.mock("@/servicos/recursos/servidores", () => {
+  const real = jest.requireActual("@/servicos/recursos/servidores");
+  return { ...real, obterServidorAtivo: jest.fn() };
+});
+
+const obterMock = jest.mocked(obterServidorAtivo);
+
+const SERVIDOR_API = {
+  nome: "Gabriel Nascimento Arantes",
+  registro_funcional: "1234567",
+  cpf: "12345678910",
+  cl: "01",
+  vinculo: "01",
+  cargo_atual: "Professor de Educação Infantil e Ensino Fundamental I",
+  codigo_cargo: "1234",
+  situacao_funcional: "ENCERRADO",
+  atividade: "REGÊNCIA",
+  data_retorno_afastamento: null,
+  tipo_vaga_ocupada: "VAGA_DEFINITIVA",
+  realocado: false,
+  lotacao_codigo_eol: "123.456.7",
+  lotacao_tipo_ue: "EMEF",
+  lotacao_dre: "DRE Butantã",
+  lotacao_nome_ue: "EMEF Alípio Correa Neto, Prof.",
+  tipo_lotacao: "DEFINITIVA",
+  exercicio_codigo_eol: "123.456.7",
+  exercicio_tipo_ue: "EMEF",
+  exercicio_dre: "DRE Butantã",
+  exercicio_nome_ue: "EMEF Alípio Correa Neto, Prof.",
+  readaptacao_tipo_laudo: "",
+  readaptacao_atividade: "",
+  classificacao_geral: "142",
+  classificacao_nna: "",
+  classificacao_pcd: "",
+  data_convocacao: "2021-02-12",
+  data_escolha: "2021-02-22",
+  data_nomeacao: "2021-03-08",
+  liminar: false,
+  remocao: false,
+};
+
+beforeEach(() => {
+  simularBuscaDeServidoresNoHttp();
+  obterMock.mockImplementation((rf: string) => ({
+    response: Promise.resolve({
+      ...SERVIDOR_API,
+      registro_funcional: rf,
+      nome: rf === "8123417" ? "Maria Clara Souza Ribeiro" : SERVIDOR_API.nome,
+    }),
+    abort: jest.fn(),
+  }));
+});
+
+afterEach(() => obterMock.mockReset());
 
 const RF_GABRIEL = "1234567";
 const RF_MARIA_CLARA = "8123417";
@@ -94,7 +148,9 @@ describe("BuscaServidorVacanciado", () => {
     expect(
       screen.getByRole("heading", { name: "Vacância" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Gabriel Nascimento Arantes")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Gabriel Nascimento Arantes"),
+    ).toBeInTheDocument();
     expect(screen.getByText("Vacanciado")).toBeInTheDocument();
     await userEvent.click(
       screen.getByRole("button", { name: /Dados funcionais/ }),
@@ -111,8 +167,10 @@ describe("BuscaServidorVacanciado", () => {
     await userEvent.click(
       screen.getByRole("radio", { name: "Unidade de exercício" }),
     );
-    expect(screen.getByText("Precária")).toBeInTheDocument();
-    expect(screen.queryByText("Definitiva")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("radio", { name: "Unidade de exercício" }),
+    ).toBeChecked();
+    expect(screen.getByText("Definitiva")).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Nova atualização" }),
     ).not.toBeInTheDocument();
@@ -129,7 +187,12 @@ describe("BuscaServidorVacanciado", () => {
     await buscar();
 
     expect(
-      await screen.findByText(caminhoAtualizacaoVacanciaServidor(RF_MARIA_CLARA)),
+      await screen.findByText(
+        caminhoAtualizacaoVacanciaServidor(RF_MARIA_CLARA),
+      ),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByText("Maria Clara Souza Ribeiro"),
     ).toBeInTheDocument();
   });
 

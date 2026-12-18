@@ -1,17 +1,38 @@
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
-import { Button } from "antd";
+import { Alert, Button, Spin } from "antd";
+import { FormProvider } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
 import { CabecalhoPagina } from "@/componentes/CabecalhoPagina";
 import { ConteudoPagina } from "@/estilos";
+import { CAMINHOS } from "@/rotas/caminhos";
 import { CardServidor } from "./componentes/CardServidor";
-import { ListaInformacoesCadastro } from "./componentes/ListaInformacoesCadastro";
+import {
+  ID_FORM_CADASTRO,
+  ListaInformacoesCadastro,
+} from "./componentes/ListaInformacoesCadastro";
 import { PainelHistoricoAtualizacoes } from "./componentes/PainelHistoricoAtualizacoes";
 import { PainelRegistrarAtualizacao } from "./componentes/PainelRegistrarAtualizacao";
 import { useDetalheServidor } from "./hooks/useDetalheServidor";
 import { useRegistrarAtualizacao } from "./hooks/useRegistrarAtualizacao";
 
 export function AtualizacaoServidorRF() {
-  const estado = useDetalheServidor();
+  const navigate = useNavigate();
+  const {
+    form,
+    dadosServidor,
+    carregando,
+    erroCarregamento,
+    abrirPainelHistorico,
+    fecharPainelHistorico,
+    historico,
+    salvar,
+    recarregar,
+    painelHistoricoAberto,
+    salvando,
+    possuiAlteracoes,
+    formPronto,
+  } = useDetalheServidor();
   const atualizacao = useRegistrarAtualizacao();
 
   return (
@@ -22,7 +43,13 @@ export function AtualizacaoServidorRF() {
         acoes={
           <>
             <Button
-              type="primary"
+              type="default"
+              onClick={() => navigate(CAMINHOS.cadastroAtualizacaoRF)}
+            >
+              Voltar
+            </Button>
+            <Button
+              type="default"
               icon={<AddRoundedIcon fontSize="small" />}
               onClick={atualizacao.abrir}
             >
@@ -31,24 +58,58 @@ export function AtualizacaoServidorRF() {
             <Button
               type="default"
               icon={<AccessTimeOutlinedIcon fontSize="small" />}
-              onClick={estado.abrirPainelHistorico}
+              onClick={abrirPainelHistorico}
             >
               Histórico de atualizações
+            </Button>
+            <Button
+              type="primary"
+              htmlType="submit"
+              form={ID_FORM_CADASTRO}
+              loading={salvando}
+              disabled={
+                carregando || Boolean(erroCarregamento) || !possuiAlteracoes
+              }
+            >
+              Salvar
             </Button>
           </>
         }
       />
 
       <ConteudoPagina>
-        <CardServidor servidor={estado.servidor} />
-        <ListaInformacoesCadastro estado={estado} />
+        {erroCarregamento ? (
+          <Alert
+            type="error"
+            showIcon
+            message={erroCarregamento}
+            action={
+              <Button size="small" onClick={recarregar}>
+                Tentar novamente
+              </Button>
+            }
+          />
+        ) : null}
+
+        <Spin spinning={carregando}>
+          {dadosServidor ? (
+            <>
+              <CardServidor servidor={dadosServidor.servidor} />
+              {formPronto ? (
+                <FormProvider {...form}>
+                  <ListaInformacoesCadastro aoSalvar={() => void salvar()} />
+                </FormProvider>
+              ) : null}
+            </>
+          ) : null}
+        </Spin>
       </ConteudoPagina>
 
       <PainelRegistrarAtualizacao estado={atualizacao} />
       <PainelHistoricoAtualizacoes
-        aberto={estado.painelHistoricoAberto}
-        registros={estado.historico}
-        aoFechar={estado.fecharPainelHistorico}
+        aberto={painelHistoricoAberto}
+        registros={historico}
+        aoFechar={fecharPainelHistorico}
       />
     </>
   );

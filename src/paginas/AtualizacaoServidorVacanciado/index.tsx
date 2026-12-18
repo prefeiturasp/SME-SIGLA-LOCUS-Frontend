@@ -1,7 +1,8 @@
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import ReplayOutlinedIcon from "@mui/icons-material/ReplayOutlined";
-import { Button } from "antd";
-import { useNavigate } from "react-router-dom";
+import { Alert, Button, Spin } from "antd";
+import { FormProvider } from "react-hook-form";
+import { useNavigate, useParams } from "react-router-dom";
 import { CabecalhoPagina } from "@/componentes/CabecalhoPagina";
 import { ModalBase } from "@/componentes/ModalBase";
 import { ConteudoPagina } from "@/estilos";
@@ -25,9 +26,21 @@ const DATAS_VACANCIA = [
 ] as const;
 
 export function AtualizacaoServidorVacanciado() {
-  const estado = useDetalheServidor();
+  const { rf = "" } = useParams();
+  const {
+    form,
+    dadosServidor,
+    formPronto,
+    carregando,
+    erroCarregamento,
+    recarregar,
+    abrirPainelHistorico,
+    fecharPainelHistorico,
+    historico,
+    painelHistoricoAberto,
+  } = useDetalheServidor();
   const navigate = useNavigate();
-  const reativacao = useReativarPerfil(estado.registroFuncional);
+  const reativacao = useReativarPerfil(rf);
 
   return (
     <>
@@ -45,7 +58,7 @@ export function AtualizacaoServidorVacanciado() {
             <Button
               type="default"
               icon={<AccessTimeOutlinedIcon fontSize="small" />}
-              onClick={estado.abrirPainelHistorico}
+              onClick={abrirPainelHistorico}
             >
               Histórico de atualizações
             </Button>
@@ -61,28 +74,50 @@ export function AtualizacaoServidorVacanciado() {
       />
 
       <ConteudoPagina>
-        <CardServidor
-          servidor={{ ...estado.servidor, situacao: "Vacanciado" }}
-          rotuloCargo="Último cargo"
-          varianteSituacao="neutro"
-          lateral={DATAS_VACANCIA.map((data) => (
-            <CampoIdentificacao key={data.rotulo} $semQuebra>
-              <RotuloCampo>{data.rotulo}</RotuloCampo>
-              <ValorCampo>{data.valor}</ValorCampo>
-            </CampoIdentificacao>
-          ))}
-        />
-        <ListaInformacoesCadastro
-          estado={estado}
-          exibirEncerramento={false}
-          desabilitado
-        />
+        {erroCarregamento ? (
+          <Alert
+            type="error"
+            showIcon
+            message={erroCarregamento}
+            action={
+              <Button size="small" onClick={recarregar}>
+                Tentar novamente
+              </Button>
+            }
+          />
+        ) : null}
+
+        <Spin spinning={carregando}>
+          {dadosServidor ? (
+            <>
+              <CardServidor
+                servidor={{ ...dadosServidor.servidor, situacao: "Vacanciado" }}
+                rotuloCargo="Último cargo"
+                varianteSituacao="neutro"
+                lateral={DATAS_VACANCIA.map((data) => (
+                  <CampoIdentificacao key={data.rotulo} $semQuebra>
+                    <RotuloCampo>{data.rotulo}</RotuloCampo>
+                    <ValorCampo>{data.valor}</ValorCampo>
+                  </CampoIdentificacao>
+                ))}
+              />
+              {formPronto ? (
+                <FormProvider {...form}>
+                  <ListaInformacoesCadastro
+                    exibirEncerramento={false}
+                    desabilitado
+                  />
+                </FormProvider>
+              ) : null}
+            </>
+          ) : null}
+        </Spin>
       </ConteudoPagina>
 
       <PainelHistoricoAtualizacoes
-        aberto={estado.painelHistoricoAberto}
-        registros={estado.historico}
-        aoFechar={estado.fecharPainelHistorico}
+        aberto={painelHistoricoAberto}
+        registros={historico}
+        aoFechar={fecharPainelHistorico}
       />
 
       <ModalBase

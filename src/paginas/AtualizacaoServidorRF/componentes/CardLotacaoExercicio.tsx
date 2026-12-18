@@ -1,11 +1,8 @@
 import { Col, ConfigProvider, Form, Row } from "antd";
+import { Controller, useFormContext } from "react-hook-form";
 import { InputForm, SelectForm } from "@/estilos";
-import {
-  exercicioEstatico,
-  lotacaoEstatica,
-  opcoesTipoLotacao,
-  type AbaUnidade,
-} from "../dados/dadosEstaticos";
+import { opcoesTipoLotacao, type AbaUnidade } from "../dados/dadosEstaticos";
+import type { FormServidorAtivo } from "../dados/mapearServidorAtivo";
 import { AlternadorUnidade } from "../Estilos";
 
 const OPCOES_ABA = [
@@ -13,31 +10,24 @@ const OPCOES_ABA = [
   { label: "Unidade de exercício", value: "exercicio" },
 ];
 
-export interface CardLotacaoExercicioProps {
-  aba: AbaUnidade;
-  codigoEol: string;
-  tipoLotacao?: string;
-  aoSelecionarAba: (aba: AbaUnidade) => void;
-  desabilitado?: boolean;
-}
-
-export function CardLotacaoExercicio({
-  aba,
-  codigoEol,
-  tipoLotacao,
-  aoSelecionarAba,
-  desabilitado = false,
-}: CardLotacaoExercicioProps) {
-  const unidade = aba === "lotacao" ? lotacaoEstatica : exercicioEstatico;
+export function CardLotacaoExercicio() {
+  const { control, setValue, watch } =
+    useFormContext<FormServidorAtivo>();
+  const aba = watch("abaUnidade");
+  const unidade = watch(aba);
 
   return (
-    <Form layout="vertical" disabled={desabilitado}>
+    <>
       <ConfigProvider componentDisabled={false}>
         <AlternadorUnidade
           block
           value={aba}
           options={OPCOES_ABA}
-          onChange={(valor) => aoSelecionarAba(valor as AbaUnidade)}
+          onChange={(valor) =>
+            setValue("abaUnidade", valor as AbaUnidade, {
+              shouldDirty: false,
+            })
+          }
         />
       </ConfigProvider>
 
@@ -46,7 +36,7 @@ export function CardLotacaoExercicio({
         htmlFor="codigo-eol"
         style={{ marginBottom: 16 }}
       >
-        <InputForm id="codigo-eol" readOnly value={codigoEol} />
+        <InputForm id="codigo-eol" readOnly value={unidade.codigoEol} />
       </Form.Item>
 
       <Row gutter={16}>
@@ -78,17 +68,30 @@ export function CardLotacaoExercicio({
           </Form.Item>
         </Col>
         <Col xs={24} md={12} xl={6}>
-          <Form.Item label="Tipo de lotação" style={{ marginBottom: 0 }}>
-            <SelectForm
-              aria-label="Tipo de lotação"
-              placeholder="Selecione"
-              value={tipoLotacao}
-              options={opcoesTipoLotacao}
-            />
-          </Form.Item>
+          <Controller
+            name="tipoLotacao"
+            control={control}
+            render={({ field, fieldState }) => (
+              <Form.Item
+                label="Tipo de lotação"
+                validateStatus={fieldState.error ? "error" : undefined}
+                help={fieldState.error?.message}
+                style={{ marginBottom: 0 }}
+              >
+                <SelectForm
+                  aria-label="Tipo de lotação"
+                  placeholder="Selecione"
+                  value={field.value || undefined}
+                  options={opcoesTipoLotacao}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                />
+              </Form.Item>
+            )}
+          />
         </Col>
       </Row>
-    </Form>
+    </>
   );
 }
 

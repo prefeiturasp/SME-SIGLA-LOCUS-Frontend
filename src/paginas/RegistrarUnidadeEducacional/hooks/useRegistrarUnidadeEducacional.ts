@@ -15,7 +15,7 @@ import {
   MENSAGENS_VALIDACAO,
   validarCodigoLotacaoObrigatorio,
   validarComponenteCurricular,
-  validarFormularioRegistro,
+  validarFormRegistro,
 } from "@/paginas/validacoes/registrarUnidadeEducacional";
 
 export interface DadosUnidade {
@@ -246,7 +246,7 @@ export function useRegistrarUnidadeEducacional(): EstadoRegistrarUnidadeEducacio
   }, [dados.codigoLotacao, limparDadosConsulta]);
 
   const registrar = useCallback(async () => {
-    const validacao = validarFormularioRegistro({
+    const validacao = validarFormRegistro({
       codigoLotacao: dados.codigoLotacao,
       lotacaoConsultada: lotacaoFoiConsultada(dados),
       contabilizarUE: caracteristicas.contabilizarUE,

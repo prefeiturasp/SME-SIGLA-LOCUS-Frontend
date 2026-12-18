@@ -47,7 +47,7 @@ function renderPagina(children: ReactNode) {
 }
 
 describe("RegistrarUnidadeEducacional (integração com a casca)", () => {
-  it("renderiza titulo, breadcrumb e cards do formulario", () => {
+  it("renderiza titulo, breadcrumb e cards do form", () => {
     renderNaCasca(<RegistrarUnidadeEducacional />);
 
     expect(

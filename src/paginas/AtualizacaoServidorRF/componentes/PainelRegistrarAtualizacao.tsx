@@ -2,8 +2,8 @@ import { Button, DatePicker } from "antd";
 import { PainelLateral } from "@/componentes/PainelLateral";
 import { FormItem, SelectForm, TextAreaForm } from "@/estilos";
 import { opcoesMotivoAtualizacao } from "../dados/dadosEstaticos";
-import { FormularioRegistrarAtualizacao } from "../Estilos";
-import type { EstadoRegistrarAtualizacao } from "../hooks/useRegistrarAtualizacao";
+import { FormRegistrarAtualizacao } from "../Estilos";
+import type { EstadoRegistrarAtualizacao } from "../hooks/type";
 
 export interface PainelRegistrarAtualizacaoProps {
   estado: EstadoRegistrarAtualizacao;
@@ -29,7 +29,7 @@ export function PainelRegistrarAtualizacao({
         </>
       }
     >
-      <FormularioRegistrarAtualizacao layout="vertical">
+      <FormRegistrarAtualizacao layout="vertical">
         <FormItem
           label="Motivo da atualização"
           validateStatus={estado.erroMotivo ? "error" : undefined}
@@ -73,7 +73,7 @@ export function PainelRegistrarAtualizacao({
             onChange={(evento) => estado.alterarDocumento(evento.target.value)}
           />
         </FormItem>
-      </FormularioRegistrarAtualizacao>
+      </FormRegistrarAtualizacao>
     </PainelLateral>
   );
 }

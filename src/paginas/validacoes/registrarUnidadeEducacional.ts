@@ -56,7 +56,7 @@ export function validarComponenteCurricular(
   return { ok: true };
 }
 
-export interface ErrosFormularioRegistro {
+export interface ErrosFormRegistro {
   erroCodigoLotacao?: string;
   erroMotivoNaoContabilizacao?: string;
   erroComponenteCurricular?: string;
@@ -70,10 +70,10 @@ export interface DadosValidacaoRegistro {
   possuiComponenteCurricular: boolean;
 }
 
-export function validarFormularioRegistro(
+export function validarFormRegistro(
   dados: DadosValidacaoRegistro,
-): ErrosFormularioRegistro & { ok: boolean } {
-  const erros: ErrosFormularioRegistro = {};
+): ErrosFormRegistro & { ok: boolean } {
+  const erros: ErrosFormRegistro = {};
 
   if (!dados.codigoLotacao.trim() || !dados.lotacaoConsultada) {
     erros.erroCodigoLotacao = MENSAGENS_VALIDACAO.campoObrigatorio;

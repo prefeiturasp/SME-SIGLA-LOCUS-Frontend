@@ -86,7 +86,7 @@ describe("ServidoresVacanciados", () => {
     ).toBeInTheDocument();
   });
 
-  it("renderiza o formulario de filtros de servidores", () => {
+  it("renderiza o form de filtros de servidores", () => {
     renderPagina();
 
     expect(

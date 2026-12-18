@@ -1,164 +1,152 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import dayjs, { type Dayjs } from "dayjs";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, useWatch } from "react-hook-form";
+import { useNotificacao } from "@/hooks/useNotificacao";
 import {
-  atividadeEstatica,
-  concursoEstatico,
-  dadosFuncionaisEstaticos,
-  encerramentoEstatico,
-  exercicioEstatico,
-  historicoAtualizacoesEstatico,
-  lotacaoEstatica,
-  servidorEstatico,
-  type AbaUnidade,
-  type RegistroAtualizacao,
-  type ServidorCadastro,
-} from "../dados/dadosEstaticos";
+  CAMPOS_API_PARA_FORM,
+  formServidorAtivoSchema,
+} from "@/paginas/validacoes/servidorAtivo";
+import { ErroCadastroDesatualizado } from "@/servicos/recursos/servidores";
+import { historicoAtualizacoesEstatico } from "../dados/dadosEstaticos";
+import {
+  apenasCamposAlterados,
+  converterServidorAtivoEmForm,
+  prepararCamposEditaveisParaEnvio,
+  type FormServidorAtivo,
+} from "../dados/mapearServidorAtivo";
+import type { DetalheServidor } from "./type";
+import { useGetServidorAtivo } from "./useGetServidorAtivo";
+import {
+  extrairErrosDeValidacao,
+  usePatchServidorAtivo,
+} from "./usePatchServidorAtivo";
 
-export interface EstadoDetalheServidor {
-  servidor: ServidorCadastro;
-  registroFuncional: string;
-  situacaoCargoBase: string;
-  atividade: string;
-  tipoVaga: string;
-  dataRetorno: Dayjs | null;
-  realocado: boolean;
-  abaUnidade: AbaUnidade;
-  codigoEol: string;
-  tipoLotacao?: string;
-  selecionarAbaUnidade: (aba: AbaUnidade) => void;
-  classificacaoGeral: string;
-  classificacaoNna: string;
-  classificacaoPcd: string;
-  dataConvocacao: Dayjs | null;
-  dataEscolhaConcurso: Dayjs | null;
-  dataNomeacao: Dayjs | null;
-  liminar: boolean;
-  remocao: boolean;
-  tipoLaudo?: string;
-  atividadeReadaptacao?: string;
-  dataEscolhaEncerramento: Dayjs | null;
-  historico: RegistroAtualizacao[];
-  painelHistoricoAberto: boolean;
-  abrirPainelHistorico: () => void;
-  fecharPainelHistorico: () => void;
-}
+export function useDetalheServidor(): DetalheServidor {
+  const { rf = "" } = useParams();
+  const notificacao = useNotificacao();
 
-export function useDetalheServidor(): EstadoDetalheServidor {
-  const { rf } = useParams();
-  const registroFuncional = rf ?? servidorEstatico.registroFuncional;
-  const servidor = useMemo(
-    () => ({ ...servidorEstatico, registroFuncional }),
-    [registroFuncional],
-  );
+  const getServidor = useGetServidorAtivo(rf);
+  const patchServidor = usePatchServidorAtivo(rf);
 
-  const [situacaoCargoBase] = useState(
-    dadosFuncionaisEstaticos.situacaoCargoBase,
-  );
-  const [atividade] = useState(atividadeEstatica.atividade);
-  const [tipoVaga] = useState(atividadeEstatica.tipoVaga);
-  const [dataRetorno] = useState<Dayjs | null>(null);
-  const [realocado] = useState(atividadeEstatica.realocado);
-  const [abaUnidade, setAbaUnidade] = useState<AbaUnidade>("lotacao");
-  const [codigoEol] = useState(lotacaoEstatica.codigoEol);
-  const [tipoLotacao, setTipoLotacao] = useState(lotacaoEstatica.tipoLotacao);
-  const selecionarAbaUnidade = useCallback((aba: AbaUnidade) => {
-    const unidade = aba === "lotacao" ? lotacaoEstatica : exercicioEstatico;
-    setAbaUnidade(aba);
-    setTipoLotacao(unidade.tipoLotacao);
-  }, []);
-  const [classificacaoGeral] = useState(concursoEstatico.classificacaoGeral);
-  const [classificacaoNna] = useState("");
-  const [classificacaoPcd] = useState("");
-  const [dataConvocacao] = useState<Dayjs | null>(
-    dayjs(concursoEstatico.dataConvocacao),
-  );
-  const [dataEscolhaConcurso] = useState<Dayjs | null>(
-    dayjs(concursoEstatico.dataEscolha),
-  );
-  const [dataNomeacao] = useState<Dayjs | null>(
-    dayjs(concursoEstatico.dataNomeacao),
-  );
-  const [liminar] = useState(false);
-  const [remocao] = useState(false);
-  const [tipoLaudo] = useState<string>();
-  const [atividadeReadaptacao] = useState<string>();
-  const [dataEscolhaEncerramento] = useState<Dayjs | null>(
-    dayjs(encerramentoEstatico.dataEscolha),
-  );
+  const form = useForm<FormServidorAtivo>({
+    resolver: zodResolver(formServidorAtivoSchema),
+    mode: "onSubmit",
+  });
 
+  const valoresOriginais = useRef<Record<
+    string,
+    string | boolean | null
+  > | null>(null);
   const [painelHistoricoAberto, setPainelHistoricoAberto] = useState(false);
-  const historico = useMemo(
-    () => (painelHistoricoAberto ? historicoAtualizacoesEstatico : []),
-    [painelHistoricoAberto],
-  );
-  const abrirPainelHistorico = useCallback(
-    () => setPainelHistoricoAberto(true),
-    [],
-  );
-  const fecharPainelHistorico = useCallback(
-    () => setPainelHistoricoAberto(false),
-    [],
+
+  const aplicarCadastro = useCallback(
+    (formCarregado: FormServidorAtivo) => {
+      form.reset(formCarregado);
+      valoresOriginais.current =
+        prepararCamposEditaveisParaEnvio(formCarregado);
+    },
+    [form],
   );
 
-  return useMemo(
-    () => ({
-      servidor,
-      registroFuncional,
-      situacaoCargoBase,
-      atividade,
-      tipoVaga,
-      dataRetorno,
-      realocado,
-      abaUnidade,
-      codigoEol,
-      tipoLotacao,
-      selecionarAbaUnidade,
-      classificacaoGeral,
-      classificacaoNna,
-      classificacaoPcd,
-      dataConvocacao,
-      dataEscolhaConcurso,
-      dataNomeacao,
-      liminar,
-      remocao,
-      tipoLaudo,
-      atividadeReadaptacao,
-      dataEscolhaEncerramento,
-      historico,
-      painelHistoricoAberto,
-      abrirPainelHistorico,
-      fecharPainelHistorico,
-    }),
-    [
-      servidor,
-      registroFuncional,
-      situacaoCargoBase,
-      atividade,
-      tipoVaga,
-      dataRetorno,
-      realocado,
-      abaUnidade,
-      codigoEol,
-      tipoLotacao,
-      selecionarAbaUnidade,
-      classificacaoGeral,
-      classificacaoNna,
-      classificacaoPcd,
-      dataConvocacao,
-      dataEscolhaConcurso,
-      dataNomeacao,
-      liminar,
-      remocao,
-      tipoLaudo,
-      atividadeReadaptacao,
-      dataEscolhaEncerramento,
-      historico,
-      painelHistoricoAberto,
-      abrirPainelHistorico,
-      fecharPainelHistorico,
-    ],
+  useLayoutEffect(() => {
+    if (!getServidor.data) return;
+    aplicarCadastro(converterServidorAtivoEmForm(getServidor.data));
+  }, [aplicarCadastro, getServidor.data]);
+
+  const salvar = useCallback(async () => {
+    await form.handleSubmit(
+      async (formAtual) => {
+        if (!valoresOriginais.current) return;
+
+        const camposAlterados = apenasCamposAlterados(
+          valoresOriginais.current,
+          prepararCamposEditaveisParaEnvio(formAtual),
+        );
+
+        if (Object.keys(camposAlterados).length === 0) {
+          return;
+        }
+
+        try {
+          const cadastroAtualizado =
+            await patchServidor.mutateAsync(camposAlterados);
+          aplicarCadastro(
+            converterServidorAtivoEmForm(cadastroAtualizado),
+          );
+          notificacao.sucesso({
+            titulo: "Sucesso!",
+            texto: "A atualização foi registrada.",
+          });
+        } catch (erro) {
+          if (erro instanceof ErroCadastroDesatualizado) {
+            notificacao.erro({
+              titulo: "Cadastro desatualizado",
+              texto: erro.message,
+            });
+            return;
+          }
+
+          const errosDoBackend = extrairErrosDeValidacao(erro);
+          const camposComErro = Object.entries(errosDoBackend);
+          if (camposComErro.length > 0) {
+            for (const [campoApi, mensagem] of camposComErro) {
+              const campoForm =
+                CAMPOS_API_PARA_FORM[
+                  campoApi as keyof typeof CAMPOS_API_PARA_FORM
+                ];
+              if (campoForm) {
+                form.setError(campoForm, { message: mensagem });
+              }
+            }
+          }
+        }
+      },
+      () => {
+        notificacao.erro({
+          titulo: "Revise o cadastro",
+          texto: "Há campos inválidos. Corrija-os antes de salvar.",
+        });
+      },
+    )();
+  }, [aplicarCadastro, form, notificacao, patchServidor]);
+
+  const formCarregado = getServidor.data
+    ? converterServidorAtivoEmForm(getServidor.data)
+    : null;
+  const formAtual = useWatch({ control: form.control }) as FormServidorAtivo;
+  const possuiAlteracoes = Boolean(
+    valoresOriginais.current &&
+      formAtual.servidor &&
+      Object.keys(
+        apenasCamposAlterados(
+          valoresOriginais.current,
+          prepararCamposEditaveisParaEnvio(formAtual),
+        ),
+      ).length > 0,
   );
+
+  return {
+    form,
+    dadosServidor: formAtual.servidor
+      ? formAtual
+      : formCarregado,
+    formPronto: Boolean(formAtual.servidor),
+    historico: painelHistoricoAberto ? historicoAtualizacoesEstatico : [],
+    painelHistoricoAberto,
+    abrirPainelHistorico: () => setPainelHistoricoAberto(true),
+    fecharPainelHistorico: () => setPainelHistoricoAberto(false),
+    carregando: getServidor.isLoading,
+    salvando: patchServidor.isPending,
+    possuiAlteracoes,
+    erroCarregamento: getServidor.isError
+      ? "Não conseguimos carregar o cadastro. Por favor, tente novamente!"
+      : undefined,
+    salvar,
+    recarregar: () => {
+      void getServidor.refetch();
+    },
+  };
 }
 
 export default useDetalheServidor;

@@ -6,11 +6,52 @@ import {
   CAMINHOS,
   caminhoAtualizacaoRegistroFuncional,
 } from "@/rotas/caminhos";
+import { obterServidorAtivo } from "@/servicos/recursos/servidores";
 import { ComProvedores } from "@/testes/renderizarComTema";
-import { servidorEstatico } from "../dados/dadosEstaticos";
 import { AtualizacaoServidorRF } from "../index";
 
-function renderNaCasca(rf = servidorEstatico.registroFuncional) {
+jest.mock("@/servicos/recursos/servidores", () => {
+  const real = jest.requireActual("@/servicos/recursos/servidores");
+  return { ...real, obterServidorAtivo: jest.fn() };
+});
+
+const obterMock = jest.mocked(obterServidorAtivo);
+
+const SERVIDOR_API = {
+  nome: "Gabriel Nascimento Arantes",
+  registro_funcional: "1234567",
+  cpf: "12345678910",
+  cl: "01",
+  vinculo: "01",
+  cargo_atual: "Professor de Educação Infantil e Ensino Fundamental I",
+  codigo_cargo: "1234",
+  situacao_funcional: "ATIVO",
+  atividade: "REGÊNCIA",
+  data_retorno_afastamento: null,
+  tipo_vaga_ocupada: "VAGA_DEFINITIVA",
+  realocado: false,
+  lotacao_codigo_eol: "123.456.7",
+  lotacao_tipo_ue: "EMEF",
+  lotacao_dre: "DRE Butantã",
+  lotacao_nome_ue: "EMEF Alípio Correa Neto, Prof.",
+  tipo_lotacao: "DEFINITIVA",
+  exercicio_codigo_eol: "123.456.7",
+  exercicio_tipo_ue: "EMEF",
+  exercicio_dre: "DRE Butantã",
+  exercicio_nome_ue: "EMEF Alípio Correa Neto, Prof.",
+  readaptacao_tipo_laudo: "",
+  readaptacao_atividade: "",
+  classificacao_geral: "142",
+  classificacao_nna: "",
+  classificacao_pcd: "",
+  data_convocacao: "2021-02-12",
+  data_escolha: "2021-02-22",
+  data_nomeacao: "2021-03-08",
+  liminar: false,
+  remocao: false,
+};
+
+function renderNaCasca(rf = "1234567") {
   return render(
     <ComProvedores rota={caminhoAtualizacaoRegistroFuncional(rf)}>
       <Routes>
@@ -26,8 +67,21 @@ function renderNaCasca(rf = servidorEstatico.registroFuncional) {
 }
 
 describe("AtualizacaoServidorRF", () => {
-  it("renderiza o cadastro estatico dentro do layout", () => {
+  beforeEach(() => {
+    obterMock.mockReturnValue({
+      response: Promise.resolve(SERVIDOR_API),
+      abort: jest.fn(),
+    });
+  });
+
+  afterEach(() => obterMock.mockReset());
+
+  it("renderiza o cadastro dentro do layout", async () => {
     renderNaCasca();
+
+    expect(
+      await screen.findByText("Gabriel Nascimento Arantes"),
+    ).toBeInTheDocument();
 
     expect(
       screen.getByRole("heading", {
@@ -39,12 +93,14 @@ describe("AtualizacaoServidorRF", () => {
         "Consulte ou atualize os dados funcionais de uma pessoa servidora.",
       ),
     ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Voltar" })).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Nova atualização" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Histórico de atualizações" }),
     ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
 
     expect(screen.getByText("Gabriel Nascimento Arantes")).toBeInTheDocument();
     expect(screen.getByText("Ativo")).toBeInTheDocument();
@@ -81,6 +137,9 @@ describe("AtualizacaoServidorRF", () => {
   it("abre e fecha o painel de historico de atualizacoes", async () => {
     renderNaCasca();
 
+    expect(
+      await screen.findByText("Gabriel Nascimento Arantes"),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     await userEvent.click(
@@ -114,6 +173,10 @@ describe("AtualizacaoServidorRF", () => {
 
   it("abre cada secao dentro da pagina", async () => {
     renderNaCasca();
+
+    expect(
+      await screen.findByText("Gabriel Nascimento Arantes"),
+    ).toBeInTheDocument();
 
     const abrir = async (nome: RegExp) => {
       const secao = screen.getByRole("button", { name: nome });
@@ -160,6 +223,12 @@ describe("AtualizacaoServidorRF", () => {
     expect(within(concurso).getByLabelText("Data da convocação")).toHaveValue(
       "12/02/2021",
     );
+    expect(within(concurso).getByLabelText("Data da escolha")).toHaveValue(
+      "22/02/2021",
+    );
+    expect(within(concurso).getByLabelText("Data da nomeação")).toHaveValue(
+      "08/03/2021",
+    );
 
     const adicionais = await abrir(/Informações adicionais/);
     expect(
@@ -183,5 +252,21 @@ describe("AtualizacaoServidorRF", () => {
         "Ao informar a data, esta pessoa aparecerá somente em Vacância.",
       ),
     ).toBeInTheDocument();
+  });
+
+  it("habilita salvar somente depois de alterar o cadastro", async () => {
+    renderNaCasca();
+
+    expect(
+      await screen.findByText("Gabriel Nascimento Arantes"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /Informações adicionais/ }),
+    );
+    await userEvent.click(screen.getByRole("switch", { name: "Liminar" }));
+
+    expect(screen.getByRole("button", { name: "Salvar" })).toBeEnabled();
   });
 });
