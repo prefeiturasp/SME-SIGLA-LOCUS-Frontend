@@ -1,113 +1,67 @@
 import { Col, Form, Row } from "antd";
+import { Controller, useFormContext } from "react-hook-form";
 import { InputForm, SelectForm } from "@/estilos";
 import { opcoesSituacaoCargoBase } from "../dados/dadosEstaticos";
+import type { FormServidorAtivo } from "../dados/mapearServidorAtivo";
 
-export interface CardDadosFuncionaisProps {
-  registroFuncional: string;
-  cl: string;
-  vinculo: string;
-  cpf: string;
-  cargoAtual: string;
-  codigoCargo: string;
-  situacaoCargoBase: string;
-  erroSituacao?: string;
-  desabilitado?: boolean;
-  aoAlterarSituacao?: (valor: string) => void;
-}
+const CAMPOS_SOMENTE_LEITURA = [
+  {
+    nome: "registroFuncional",
+    rotulo: "Registro funcional (RF)",
+    id: "rf-funcional",
+  },
+  { nome: "cl", rotulo: "CL", id: "cl-funcional" },
+  { nome: "vinculo", rotulo: "Vínculo", id: "vinculo-funcional" },
+  { nome: "cpf", rotulo: "CPF", id: "cpf-funcional" },
+  { nome: "cargoAtual", rotulo: "Cargo atual", id: "cargo-funcional" },
+  {
+    nome: "codigoCargo",
+    rotulo: "Código do cargo",
+    id: "codigo-cargo-funcional",
+  },
+] as const;
 
-export function CardDadosFuncionais({
-  registroFuncional,
-  cl,
-  vinculo,
-  cpf,
-  cargoAtual,
-  codigoCargo,
-  situacaoCargoBase,
-  erroSituacao,
-  desabilitado = false,
-  aoAlterarSituacao,
-}: CardDadosFuncionaisProps) {
+export function CardDadosFuncionais() {
+  const { control, watch } = useFormContext<FormServidorAtivo>();
+
   return (
-    <Form layout="vertical" disabled={desabilitado}>
-      <Row gutter={16}>
-        <Col xs={24} md={8}>
+    <Row gutter={16}>
+      {CAMPOS_SOMENTE_LEITURA.map((campo, indice) => (
+        <Col xs={24} md={8} key={campo.nome}>
           <Form.Item
-            label="Registro funcional (RF)"
-            htmlFor="rf-funcional"
-            style={{ marginBottom: 16 }}
+            label={campo.rotulo}
+            htmlFor={campo.id}
+            style={{ marginBottom: indice < 6 ? 16 : 0 }}
           >
-            <InputForm id="rf-funcional" disabled value={registroFuncional} />
+            <InputForm id={campo.id} disabled value={watch(campo.nome)} />
           </Form.Item>
         </Col>
-        <Col xs={24} md={8}>
-          <Form.Item
-            label="CL"
-            htmlFor="cl-funcional"
-            style={{ marginBottom: 16 }}
-          >
-            <InputForm id="cl-funcional" disabled value={cl} />
-          </Form.Item>
-        </Col>
-        <Col xs={24} md={8}>
-          <Form.Item
-            label="Vínculo"
-            htmlFor="vinculo-funcional"
-            style={{ marginBottom: 16 }}
-          >
-            <InputForm id="vinculo-funcional" disabled value={vinculo} />
-          </Form.Item>
-        </Col>
+      ))}
 
-        <Col xs={24} md={8}>
-          <Form.Item
-            label="CPF"
-            htmlFor="cpf-funcional"
-            style={{ marginBottom: 16 }}
-          >
-            <InputForm id="cpf-funcional" disabled value={cpf} />
-          </Form.Item>
-        </Col>
-        <Col xs={24} md={8}>
-          <Form.Item
-            label="Cargo atual"
-            htmlFor="cargo-funcional"
-            style={{ marginBottom: 16 }}
-          >
-            <InputForm id="cargo-funcional" disabled value={cargoAtual} />
-          </Form.Item>
-        </Col>
-        <Col xs={24} md={8}>
-          <Form.Item
-            label="Código do cargo"
-            htmlFor="codigo-cargo-funcional"
-            style={{ marginBottom: 16 }}
-          >
-            <InputForm
-              id="codigo-cargo-funcional"
-              disabled
-              value={codigoCargo}
-            />
-          </Form.Item>
-        </Col>
-
-        <Col span={24}>
-          <Form.Item
-            label="Situação funcional do cargo base"
-            validateStatus={erroSituacao ? "error" : undefined}
-            help={erroSituacao}
-            style={{ marginBottom: 0 }}
-          >
-            <SelectForm
-              aria-label="Situação funcional do cargo base"
-              placeholder="Selecione"
-              value={situacaoCargoBase || undefined}
-              options={opcoesSituacaoCargoBase}
-              onChange={(valor) => aoAlterarSituacao?.(String(valor))}
-            />
-          </Form.Item>
-        </Col>
-      </Row>
-    </Form>
+      <Col span={24}>
+        <Controller
+          name="situacaoCargoBase"
+          control={control}
+          render={({ field, fieldState }) => (
+            <Form.Item
+              label="Situação funcional do cargo base"
+              validateStatus={fieldState.error ? "error" : undefined}
+              help={fieldState.error?.message}
+              style={{ marginBottom: 0 }}
+            >
+              <SelectForm
+                aria-label="Situação funcional do cargo base"
+                placeholder="Selecione"
+                value={field.value || undefined}
+                options={opcoesSituacaoCargoBase}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+              />
+            </Form.Item>
+          )}
+        />
+      </Col>
+    </Row>
   );
 }
 

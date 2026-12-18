@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 import type { ServidorAtivo } from "@/servicos/recursos/servidores";
 import {
   apenasCamposAlterados,
-  converterServidorAtivoEmFormulario,
+  converterServidorAtivoEmForm,
   prepararCamposEditaveisParaEnvio,
 } from "../mapearServidorAtivo";
 
@@ -42,21 +42,21 @@ const SERVIDOR: ServidorAtivo = {
 
 describe("mapearServidorAtivo", () => {
   it("carrega as datas de concurso e encerramento a partir do cadastro", () => {
-    const formulario = converterServidorAtivoEmFormulario(SERVIDOR);
+    const form = converterServidorAtivoEmForm(SERVIDOR);
 
-    expect(formulario.dataConvocacao?.format("YYYY-MM-DD")).toBe("2023-02-14");
-    expect(formulario.dataEscolhaConcurso?.format("YYYY-MM-DD")).toBe(
+    expect(form.dataConvocacao?.format("YYYY-MM-DD")).toBe("2023-02-14");
+    expect(form.dataEscolhaConcurso?.format("YYYY-MM-DD")).toBe(
       "2023-03-14",
     );
-    expect(formulario.dataNomeacao?.format("YYYY-MM-DD")).toBe("2023-04-14");
-    expect(formulario.dataEscolhaEncerramento?.format("YYYY-MM-DD")).toBe(
+    expect(form.dataNomeacao?.format("YYYY-MM-DD")).toBe("2023-04-14");
+    expect(form.dataEscolhaEncerramento?.format("YYYY-MM-DD")).toBe(
       "2023-03-14",
     );
   });
 
   it("envia as tres datas de concurso no payload editavel", () => {
-    const formulario = converterServidorAtivoEmFormulario(SERVIDOR);
-    const payload = prepararCamposEditaveisParaEnvio(formulario);
+    const form = converterServidorAtivoEmForm(SERVIDOR);
+    const payload = prepararCamposEditaveisParaEnvio(form);
 
     expect(payload.data_convocacao).toBe("2023-02-14");
     expect(payload.data_escolha).toBe("2023-03-14");
@@ -64,16 +64,16 @@ describe("mapearServidorAtivo", () => {
   });
 
   it("inclui no PATCH so as datas de concurso que mudaram", () => {
-    const formulario = converterServidorAtivoEmFormulario(SERVIDOR);
-    const originais = prepararCamposEditaveisParaEnvio(formulario);
+    const form = converterServidorAtivoEmForm(SERVIDOR);
+    const originais = prepararCamposEditaveisParaEnvio(form);
 
-    formulario.dataConvocacao = dayjs("2023-05-01");
-    formulario.dataNomeacao = dayjs("2023-06-01");
-    formulario.dataEscolhaEncerramento = dayjs("2023-12-31");
+    form.dataConvocacao = dayjs("2023-05-01");
+    form.dataNomeacao = dayjs("2023-06-01");
+    form.dataEscolhaEncerramento = dayjs("2023-12-31");
 
     const alterados = apenasCamposAlterados(
       originais,
-      prepararCamposEditaveisParaEnvio(formulario),
+      prepararCamposEditaveisParaEnvio(form),
     );
 
     expect(alterados).toEqual({
@@ -84,11 +84,11 @@ describe("mapearServidorAtivo", () => {
   });
 
   it("usa dataEscolhaConcurso como fonte de data_escolha no envio", () => {
-    const formulario = converterServidorAtivoEmFormulario(SERVIDOR);
-    formulario.dataEscolhaConcurso = dayjs("2023-07-15");
-    formulario.dataEscolhaEncerramento = dayjs("2023-01-01");
+    const form = converterServidorAtivoEmForm(SERVIDOR);
+    form.dataEscolhaConcurso = dayjs("2023-07-15");
+    form.dataEscolhaEncerramento = dayjs("2023-01-01");
 
-    const payload = prepararCamposEditaveisParaEnvio(formulario);
+    const payload = prepararCamposEditaveisParaEnvio(form);
 
     expect(payload.data_escolha).toBe("2023-07-15");
   });

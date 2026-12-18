@@ -10,7 +10,7 @@ import { opcoesRegistrarUnidadeEducacional } from "../dados/dadosEstaticos";
 
 const { useBreakpoint } = Grid;
 
-export interface FormularioAdicionarComponenteCurricularProps {
+export interface FormAdicionarComponenteCurricularProps {
   componenteSelecionado?: string;
   quantidadeModulos: string;
   erroComponenteCurricular?: string;
@@ -19,14 +19,14 @@ export interface FormularioAdicionarComponenteCurricularProps {
   aoAdicionar: () => void;
 }
 
-export function FormularioAdicionarComponenteCurricular({
+export function FormAdicionarComponenteCurricular({
   componenteSelecionado,
   quantidadeModulos,
   erroComponenteCurricular,
   aoSelecionarComponente,
   aoAlterarQuantidade,
   aoAdicionar,
-}: FormularioAdicionarComponenteCurricularProps) {
+}: FormAdicionarComponenteCurricularProps) {
   const telas = useBreakpoint();
   const desktop = Boolean(telas.xl);
 
@@ -92,4 +92,4 @@ export function FormularioAdicionarComponenteCurricular({
   );
 }
 
-export default FormularioAdicionarComponenteCurricular;
+export default FormAdicionarComponenteCurricular;

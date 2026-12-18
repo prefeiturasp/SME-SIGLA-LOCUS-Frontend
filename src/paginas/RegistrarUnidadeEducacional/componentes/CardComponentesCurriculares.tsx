@@ -5,7 +5,7 @@ import { BotaoExcluir } from "@/estilos";
 import { formatarNumeroPadded } from "@/utilitarios/formatadores";
 import type { ComponenteCurricularAdicionado } from "../hooks/useRegistrarUnidadeEducacional";
 import { DivSemDados } from "./DivSemDados";
-import { FormularioAdicionarComponenteCurricular } from "./FormularioAdicionarComponenteCurricular";
+import { FormAdicionarComponenteCurricular } from "./FormAdicionarComponenteCurricular";
 
 const { Title, Paragraph } = Typography;
 
@@ -76,7 +76,7 @@ export function CardComponentesCurriculares({
         quantidade de módulos prevista para cada um.
       </Paragraph>
 
-      <FormularioAdicionarComponenteCurricular
+      <FormAdicionarComponenteCurricular
         componenteSelecionado={componenteSelecionado}
         quantidadeModulos={quantidadeModulos}
         erroComponenteCurricular={erroComponenteCurricular}

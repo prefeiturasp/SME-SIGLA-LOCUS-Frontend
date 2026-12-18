@@ -1,67 +1,59 @@
 import { List, Switch, Typography } from "antd";
+import { Controller, useFormContext } from "react-hook-form";
+import type { FormServidorAtivo } from "../dados/mapearServidorAtivo";
 
 const { Text } = Typography;
 
-export interface CardInformacoesAdicionaisProps {
-  liminar: boolean;
-  remocao: boolean;
-  desabilitado?: boolean;
-  aoAlterarLiminar?: (valor: boolean) => void;
-  aoAlterarRemocao?: (valor: boolean) => void;
-}
+const CONDICOES = [
+  {
+    nome: "liminar",
+    titulo: "Liminar",
+    descricao: "Indique se há liminar relacionada ao cadastro.",
+    rotulo: "Liminar",
+  },
+  {
+    nome: "remocao",
+    titulo: "Remoção",
+    descricao: "Indique se houve remoção.",
+    rotulo: "Remoção",
+  },
+] as const;
 
-export function CardInformacoesAdicionais({
-  liminar,
-  remocao,
-  desabilitado = false,
-  aoAlterarLiminar,
-  aoAlterarRemocao,
-}: CardInformacoesAdicionaisProps) {
+export function CardInformacoesAdicionais() {
+  const { control } = useFormContext<FormServidorAtivo>();
+
   return (
-    <List itemLayout="horizontal">
-      <List.Item
-        actions={[
-          <Switch
-            key="liminar"
-            checked={liminar}
-            disabled={desabilitado}
-            checkedChildren="Sim"
-            unCheckedChildren="Não"
-            aria-label="Liminar"
-            onChange={(valor) => aoAlterarLiminar?.(valor)}
-          />,
-        ]}
-      >
-        <List.Item.Meta
-          title={<Text strong>Liminar</Text>}
-          description={
-            <Text style={{ fontSize: 13 }}>
-              Indique se há liminar relacionada ao cadastro.
-            </Text>
-          }
-        />
-      </List.Item>
-      <List.Item
-        actions={[
-          <Switch
-            key="remocao"
-            checked={remocao}
-            disabled={desabilitado}
-            checkedChildren="Sim"
-            unCheckedChildren="Não"
-            aria-label="Remoção"
-            onChange={(valor) => aoAlterarRemocao?.(valor)}
-          />,
-        ]}
-      >
-        <List.Item.Meta
-          title={<Text strong>Remoção</Text>}
-          description={
-            <Text style={{ fontSize: 13 }}>Indique se houve remoção.</Text>
-          }
-        />
-      </List.Item>
-    </List>
+    <List
+      itemLayout="horizontal"
+      dataSource={[...CONDICOES]}
+      renderItem={(condicao) => (
+        <List.Item
+          actions={[
+            <Controller
+              key={condicao.nome}
+              name={condicao.nome}
+              control={control}
+              render={({ field }) => (
+                <Switch
+                  checked={field.value}
+                  checkedChildren="Sim"
+                  unCheckedChildren="Não"
+                  aria-label={condicao.rotulo}
+                  onChange={field.onChange}
+                />
+              )}
+            />,
+          ]}
+        >
+          <List.Item.Meta
+            title={<Text strong>{condicao.titulo}</Text>}
+            description={
+              <Text style={{ fontSize: 13 }}>{condicao.descricao}</Text>
+            }
+          />
+        </List.Item>
+      )}
+    />
   );
 }
 

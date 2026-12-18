@@ -1,6 +1,8 @@
 import { Col, ConfigProvider, Form, Row } from "antd";
+import { Controller, useFormContext } from "react-hook-form";
 import { InputForm, SelectForm } from "@/estilos";
 import { opcoesTipoLotacao, type AbaUnidade } from "../dados/dadosEstaticos";
+import type { FormServidorAtivo } from "../dados/mapearServidorAtivo";
 import { AlternadorUnidade } from "../Estilos";
 
 const OPCOES_ABA = [
@@ -8,40 +10,24 @@ const OPCOES_ABA = [
   { label: "Unidade de exercício", value: "exercicio" },
 ];
 
-export interface UnidadeCadastro {
-  codigoEol: string;
-  tipo: string;
-  dre: string;
-  nomeUnidade: string;
-}
+export function CardLotacaoExercicio() {
+  const { control, setValue, watch } =
+    useFormContext<FormServidorAtivo>();
+  const aba = watch("abaUnidade");
+  const unidade = watch(aba);
 
-export interface CardLotacaoExercicioProps {
-  aba: AbaUnidade;
-  unidade: UnidadeCadastro;
-  tipoLotacao?: string;
-  erroTipoLotacao?: string;
-  aoSelecionarAba: (aba: AbaUnidade) => void;
-  aoAlterarTipoLotacao?: (valor: string) => void;
-  desabilitado?: boolean;
-}
-
-export function CardLotacaoExercicio({
-  aba,
-  unidade,
-  tipoLotacao,
-  erroTipoLotacao,
-  aoSelecionarAba,
-  aoAlterarTipoLotacao,
-  desabilitado = false,
-}: CardLotacaoExercicioProps) {
   return (
-    <Form layout="vertical" disabled={desabilitado}>
+    <>
       <ConfigProvider componentDisabled={false}>
         <AlternadorUnidade
           block
           value={aba}
           options={OPCOES_ABA}
-          onChange={(valor) => aoSelecionarAba(valor as AbaUnidade)}
+          onChange={(valor) =>
+            setValue("abaUnidade", valor as AbaUnidade, {
+              shouldDirty: false,
+            })
+          }
         />
       </ConfigProvider>
 
@@ -82,23 +68,30 @@ export function CardLotacaoExercicio({
           </Form.Item>
         </Col>
         <Col xs={24} md={12} xl={6}>
-          <Form.Item
-            label="Tipo de lotação"
-            validateStatus={erroTipoLotacao ? "error" : undefined}
-            help={erroTipoLotacao}
-            style={{ marginBottom: 0 }}
-          >
-            <SelectForm
-              aria-label="Tipo de lotação"
-              placeholder="Selecione"
-              value={tipoLotacao || undefined}
-              options={opcoesTipoLotacao}
-              onChange={(valor) => aoAlterarTipoLotacao?.(String(valor))}
-            />
-          </Form.Item>
+          <Controller
+            name="tipoLotacao"
+            control={control}
+            render={({ field, fieldState }) => (
+              <Form.Item
+                label="Tipo de lotação"
+                validateStatus={fieldState.error ? "error" : undefined}
+                help={fieldState.error?.message}
+                style={{ marginBottom: 0 }}
+              >
+                <SelectForm
+                  aria-label="Tipo de lotação"
+                  placeholder="Selecione"
+                  value={field.value || undefined}
+                  options={opcoesTipoLotacao}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                />
+              </Form.Item>
+            )}
+          />
         </Col>
       </Row>
-    </Form>
+    </>
   );
 }
 

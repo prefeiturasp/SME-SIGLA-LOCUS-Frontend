@@ -1,8 +1,8 @@
 import dayjs from "dayjs";
-import type { FormularioServidorAtivo } from "@/paginas/AtualizacaoServidorRF/dados/mapearServidorAtivo";
+import type { FormServidorAtivo } from "@/paginas/AtualizacaoServidorRF/dados/mapearServidorAtivo";
 
-/** Fallback local enquanto Vacância não tem detalhe integrado no backend. */
-export function montarFormularioVacancia(rf: string): FormularioServidorAtivo {
+/** Fixture de formulário usada nos testes de validação. */
+export function montarFormVacancia(rf: string): FormServidorAtivo {
   const registro = rf || "123.456.7";
 
   return {

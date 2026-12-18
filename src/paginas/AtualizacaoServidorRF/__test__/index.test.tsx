@@ -100,7 +100,7 @@ describe("AtualizacaoServidorRF", () => {
     expect(
       screen.getByRole("button", { name: "Histórico de atualizações" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
 
     expect(screen.getByText("Gabriel Nascimento Arantes")).toBeInTheDocument();
     expect(screen.getByText("Ativo")).toBeInTheDocument();
@@ -252,5 +252,21 @@ describe("AtualizacaoServidorRF", () => {
         "Ao informar a data, esta pessoa aparecerá somente em Vacância.",
       ),
     ).toBeInTheDocument();
+  });
+
+  it("habilita salvar somente depois de alterar o cadastro", async () => {
+    renderNaCasca();
+
+    expect(
+      await screen.findByText("Gabriel Nascimento Arantes"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /Informações adicionais/ }),
+    );
+    await userEvent.click(screen.getByRole("switch", { name: "Liminar" }));
+
+    expect(screen.getByRole("button", { name: "Salvar" })).toBeEnabled();
   });
 });

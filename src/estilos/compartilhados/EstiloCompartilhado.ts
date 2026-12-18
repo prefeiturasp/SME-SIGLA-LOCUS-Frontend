@@ -256,7 +256,7 @@ export const FormItem = styled(Form.Item)`
   width: 100%;
 `;
 
-/* ======= layoutFormulario ======= */
+/* ======= layoutForm ======= */
 
 export const LinhaCampoAcao = styled.div`
   display: flex;
@@ -271,7 +271,7 @@ export const LinhaCampoCentralizada = styled(LinhaCampoAcao)`
   align-items: center;
 `;
 
-export const FormularioEmLinha = styled.div`
+export const FormEmLinha = styled.div`
   display: flex;
   width: 100%;
   gap: 10px;
@@ -282,7 +282,7 @@ export const FormularioEmLinha = styled.div`
   }
 `;
 
-export const ColunaFormulario = styled.div`
+export const ColunaForm = styled.div`
   flex: 1 1 0;
   min-width: 0;
 `;

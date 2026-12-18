@@ -2,21 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import type { Dayjs } from "dayjs";
 import { useNotificacao } from "@/hooks/useNotificacao";
 import { validarRegistroAtualizacao } from "@/paginas/validacoes/registrarAtualizacao";
-
-export interface EstadoRegistrarAtualizacao {
-  aberto: boolean;
-  motivo?: string;
-  dataDocumento: Dayjs | null;
-  documento: string;
-  erroMotivo?: string;
-  erroDataDocumento?: string;
-  abrir: () => void;
-  fechar: () => void;
-  alterarMotivo: (valor?: string) => void;
-  alterarDataDocumento: (valor: Dayjs | null) => void;
-  alterarDocumento: (valor: string) => void;
-  registrar: () => void;
-}
+import type { EstadoRegistrarAtualizacao } from "./type";
 
 export function useRegistrarAtualizacao(): EstadoRegistrarAtualizacao {
   const notificacao = useNotificacao();

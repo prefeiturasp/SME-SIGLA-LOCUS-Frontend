@@ -3,13 +3,6 @@ import type { ServidorAtivo } from "@/servicos/recursos/servidores";
 import { formatarCpf, formatarRf } from "@/utilitarios/formatadores";
 import type { AbaUnidade, ServidorCadastro } from "./dadosEstaticos";
 
-export const TRACO_QUANDO_VAZIO = "-";
-
-export function valorParaTela(valor?: string | null): string {
-  const texto = valor?.trim();
-  return texto ? texto : TRACO_QUANDO_VAZIO;
-}
-
 function lerDataDoCadastro(valor?: string | null): Dayjs | null {
   if (!valor) return null;
   const data = dayjs(valor);
@@ -20,7 +13,7 @@ function dataParaEnvio(valor: Dayjs | null): string | null {
   return valor ? valor.format("YYYY-MM-DD") : null;
 }
 
-export interface FormularioServidorAtivo {
+export interface FormServidorAtivo {
   servidor: ServidorCadastro;
   registroFuncional: string;
   cl: string;
@@ -60,25 +53,25 @@ export interface FormularioServidorAtivo {
   dataEscolhaEncerramento: Dayjs | null;
 }
 
-export function converterServidorAtivoEmFormulario(
+export function converterServidorAtivoEmForm(
   dados: ServidorAtivo,
-): FormularioServidorAtivo {
+): FormServidorAtivo {
   return {
     servidor: {
-      nome: valorParaTela(dados.nome),
+      nome: dados.nome,
       situacao: "Ativo",
       complemento: "Cadastro funcional individual",
       registroFuncional: formatarRf(dados.registro_funcional),
       cpf: formatarCpf(dados.cpf),
-      cargoAtual: valorParaTela(dados.cargo_atual),
-      codigoCargo: valorParaTela(dados.codigo_cargo),
+      cargoAtual: dados.cargo_atual,
+      codigoCargo: dados.codigo_cargo,
     },
     registroFuncional: formatarRf(dados.registro_funcional),
-    cl: valorParaTela(dados.cl),
-    vinculo: valorParaTela(dados.vinculo),
+    cl: dados.cl,
+    vinculo: dados.vinculo,
     cpf: formatarCpf(dados.cpf),
-    cargoAtual: valorParaTela(dados.cargo_atual),
-    codigoCargo: valorParaTela(dados.codigo_cargo),
+    cargoAtual: dados.cargo_atual,
+    codigoCargo: dados.codigo_cargo,
     situacaoCargoBase: dados.situacao_funcional,
     atividade: dados.atividade,
     tipoVaga: dados.tipo_vaga_ocupada,
@@ -86,21 +79,21 @@ export function converterServidorAtivoEmFormulario(
     realocado: dados.realocado,
     abaUnidade: "lotacao",
     lotacao: {
-      codigoEol: valorParaTela(dados.lotacao_codigo_eol),
-      tipo: valorParaTela(dados.lotacao_tipo_ue),
-      dre: valorParaTela(dados.lotacao_dre),
-      nomeUnidade: valorParaTela(dados.lotacao_nome_ue),
+      codigoEol: dados.lotacao_codigo_eol,
+      tipo: dados.lotacao_tipo_ue,
+      dre: dados.lotacao_dre,
+      nomeUnidade: dados.lotacao_nome_ue,
     },
     exercicio: {
-      codigoEol: valorParaTela(dados.exercicio_codigo_eol),
-      tipo: valorParaTela(dados.exercicio_tipo_ue),
-      dre: valorParaTela(dados.exercicio_dre),
-      nomeUnidade: valorParaTela(dados.exercicio_nome_ue),
+      codigoEol: dados.exercicio_codigo_eol,
+      tipo: dados.exercicio_tipo_ue,
+      dre: dados.exercicio_dre,
+      nomeUnidade: dados.exercicio_nome_ue,
     },
     tipoLotacao: dados.tipo_lotacao,
-    classificacaoGeral: valorParaTela(dados.classificacao_geral),
-    classificacaoNna: valorParaTela(dados.classificacao_nna),
-    classificacaoPcd: valorParaTela(dados.classificacao_pcd),
+    classificacaoGeral: dados.classificacao_geral,
+    classificacaoNna: dados.classificacao_nna,
+    classificacaoPcd: dados.classificacao_pcd,
     dataConvocacao: lerDataDoCadastro(dados.data_convocacao),
     dataEscolhaConcurso: lerDataDoCadastro(dados.data_escolha),
     dataNomeacao: lerDataDoCadastro(dados.data_nomeacao),
@@ -113,22 +106,22 @@ export function converterServidorAtivoEmFormulario(
 }
 
 export function prepararCamposEditaveisParaEnvio(
-  formulario: FormularioServidorAtivo,
+  form: FormServidorAtivo,
 ): Record<string, string | boolean | null> {
   return {
-    situacao_funcional: formulario.situacaoCargoBase,
-    atividade: formulario.atividade,
-    tipo_vaga_ocupada: formulario.tipoVaga,
-    data_retorno_afastamento: dataParaEnvio(formulario.dataRetorno),
-    realocado: formulario.realocado,
-    tipo_lotacao: formulario.tipoLotacao,
-    liminar: formulario.liminar,
-    remocao: formulario.remocao,
-    readaptacao_tipo_laudo: formulario.tipoLaudo,
-    readaptacao_atividade: formulario.atividadeReadaptacao,
-    data_convocacao: dataParaEnvio(formulario.dataConvocacao),
-    data_escolha: dataParaEnvio(formulario.dataEscolhaConcurso),
-    data_nomeacao: dataParaEnvio(formulario.dataNomeacao),
+    situacao_funcional: form.situacaoCargoBase,
+    atividade: form.atividade,
+    tipo_vaga_ocupada: form.tipoVaga,
+    data_retorno_afastamento: dataParaEnvio(form.dataRetorno),
+    realocado: form.realocado,
+    tipo_lotacao: form.tipoLotacao,
+    liminar: form.liminar,
+    remocao: form.remocao,
+    readaptacao_tipo_laudo: form.tipoLaudo,
+    readaptacao_atividade: form.atividadeReadaptacao,
+    data_convocacao: dataParaEnvio(form.dataConvocacao),
+    data_escolha: dataParaEnvio(form.dataEscolhaConcurso),
+    data_nomeacao: dataParaEnvio(form.dataNomeacao),
   };
 }
 
