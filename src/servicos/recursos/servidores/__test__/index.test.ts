@@ -19,10 +19,9 @@ jest.mock("@/servicos/http", () => ({
 const httpMock = jest.mocked(http);
 
 describe("URL", () => {
-  it("monta as rotas do LOCUS", () => {
-    expect(URL.ativos()).toBe("/api/v1/servidores-ativos/");
-    expect(URL.ativo("1234567")).toBe("/api/v1/servidores-ativos/1234567/");
-    expect(URL.vacanciados()).toBe("/api/v1/servidores-vacanciados/");
+  it("monta as rotas unificadas do BFF", () => {
+    expect(URL.servidores()).toBe("/api/v1/locus/servidores/");
+    expect(URL.servidor("1234567")).toBe("/api/v1/locus/servidores/1234567/");
   });
 });
 
@@ -31,7 +30,7 @@ describe("pesquisarServidores", () => {
     httpMock.get.mockReset();
   });
 
-  it("consulta servidores ativos no LOCUS e mapeia o resumo", async () => {
+  it("consulta servidores ativos no BFF e mapeia o resumo", async () => {
     httpMock.get.mockResolvedValueOnce({
       data: {
         results: [
@@ -47,9 +46,10 @@ describe("pesquisarServidores", () => {
     const resultado = await pesquisarServidores("maria").response;
 
     expect(httpMock.get).toHaveBeenCalledWith(
-      "/api/v1/servidores-ativos/",
+      "/api/v1/locus/servidores/",
       expect.objectContaining({
         params: expect.objectContaining({
+          status: "ATIVO",
           search: "maria",
           page_size: 50,
         }),
@@ -70,8 +70,12 @@ describe("pesquisarServidores", () => {
     await pesquisarServidores("ana", undefined, "vacanciados").response;
 
     expect(httpMock.get).toHaveBeenCalledWith(
-      "/api/v1/servidores-vacanciados/",
-      expect.any(Object),
+      "/api/v1/locus/servidores/",
+      expect.objectContaining({
+        params: expect.objectContaining({
+          status: "VACANCIADO",
+        }),
+      }),
     );
   });
 
@@ -103,7 +107,7 @@ describe("obterServidorAtivo", () => {
     const servidor = await obterServidorAtivo("1234567").response;
 
     expect(httpMock.get).toHaveBeenCalledWith(
-      "/api/v1/servidores-ativos/1234567/",
+      "/api/v1/locus/servidores/1234567/",
       expect.any(Object),
     );
     expect(servidor.registro_funcional).toBe("1234567");
@@ -155,7 +159,7 @@ describe("atualizarServidorAtivo", () => {
     }).response;
 
     expect(httpMock.patch).toHaveBeenCalledWith(
-      "/api/v1/servidores-ativos/1234567/",
+      "/api/v1/locus/servidores/1234567/",
       { realocado: true },
       expect.any(Object),
     );

@@ -22,18 +22,17 @@ export * from "./tipos";
 export type TipoBuscaServidores = "ativos" | "vacanciados";
 
 export const URL = {
-  ativos: () => `/api/v1/servidores-ativos/`,
-  ativo: (rf: string) =>
-    `/api/v1/servidores-ativos/${encodeURIComponent(rf)}/`,
-  vacanciados: () => `/api/v1/servidores-vacanciados/`,
+  servidores: () => `/api/v1/locus/servidores/`,
+  servidor: (rf: string) =>
+    `/api/v1/locus/servidores/${encodeURIComponent(rf)}/`,
   reativar: (rf: string) =>
     `/api/v1/servidores/${encodeURIComponent(rf)}/reativar/`,
 };
 
 export const LIMITE_SUGESTOES = 50;
 
-function urlDaListagem(tipoBusca: TipoBuscaServidores): string {
-  return tipoBusca === "vacanciados" ? URL.vacanciados() : URL.ativos();
+function statusDaBusca(tipoBusca: TipoBuscaServidores): "ATIVO" | "VACANCIADO" {
+  return tipoBusca === "vacanciados" ? "VACANCIADO" : "ATIVO";
 }
 
 function montarResumoDoServidor(item: {
@@ -56,10 +55,11 @@ export const pesquisarServidores = (
   const controlador = new AbortController();
 
   const response: Promise<ServidorResumo[]> = http
-    .get(urlDaListagem(tipoBusca), {
+    .get(URL.servidores(), {
       ...axiosRequestConfig,
       signal: axiosRequestConfig?.signal ?? controlador.signal,
       params: {
+        status: statusDaBusca(tipoBusca),
         search: termo.trim(),
         page_size: LIMITE_SUGESTOES,
         ...axiosRequestConfig?.params,
@@ -82,7 +82,7 @@ export const obterServidorAtivo = (
   const controlador = new AbortController();
 
   const response: Promise<ServidorAtivo> = http
-    .get(URL.ativo(rf), {
+    .get(URL.servidor(rf), {
       ...axiosRequestConfig,
       signal: axiosRequestConfig?.signal ?? controlador.signal,
     })
@@ -105,7 +105,7 @@ export const atualizarServidorAtivo = (
   const controlador = new AbortController();
 
   const response: Promise<ServidorAtivo> = http
-    .patch(URL.ativo(rf), camposAlterados, {
+    .patch(URL.servidor(rf), camposAlterados, {
       ...axiosRequestConfig,
       signal: axiosRequestConfig?.signal ?? controlador.signal,
     })
