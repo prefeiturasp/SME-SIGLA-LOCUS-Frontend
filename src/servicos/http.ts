@@ -48,7 +48,7 @@ function adicionarInterceptors(instancia: AxiosInstance): void {
 }
 
 export const http = axios.create({
-  baseURL: obterUrlBase("VITE_LOCUS_API_URL"),
+  baseURL: obterUrlBase("VITE_BFF_API_URL"),
 });
 
 adicionarInterceptors(http);
