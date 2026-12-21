@@ -19,7 +19,7 @@ npm test          # testes (Jest)
 npm run coverage  # testes com cobertura
 ```
 
-Copie `.env.sample` para `.env` e ajuste `VITE_LOCUS_API_URL`.
+Copie `.env.sample` para `.env` e ajuste `VITE_BFF_API_URL`.
 
 ## Estrutura de pastas
 
