@@ -6,16 +6,33 @@ import {
   CAMINHOS,
   caminhoAtualizacaoRegistroFuncional,
 } from "@/rotas/caminhos";
-import { obterServidorAtivo } from "@/servicos/recursos/servidores";
+import {
+  obterHistoricoAtualizacoes,
+  obterServidorAtivo,
+} from "@/servicos/recursos/servidores";
 import { ComProvedores } from "@/testes/renderizarComTema";
 import { AtualizacaoServidorRF } from "../index";
 
 jest.mock("@/servicos/recursos/servidores", () => {
   const real = jest.requireActual("@/servicos/recursos/servidores");
-  return { ...real, obterServidorAtivo: jest.fn() };
+  return {
+    ...real,
+    obterServidorAtivo: jest.fn(),
+    obterHistoricoAtualizacoes: jest.fn(),
+  };
 });
 
 const obterMock = jest.mocked(obterServidorAtivo);
+const obterHistoricoMock = jest.mocked(obterHistoricoAtualizacoes);
+
+const HISTORICO_API = [
+  {
+    uuid: "a1",
+    motivo: "Realocação",
+    data_documento: "2026-03-15",
+    documento: "Portaria nº 184/2026",
+  },
+];
 
 const SERVIDOR_API = {
   nome: "Gabriel Nascimento Arantes",
@@ -72,9 +89,16 @@ describe("AtualizacaoServidorRF", () => {
       response: Promise.resolve(SERVIDOR_API),
       abort: jest.fn(),
     });
+    obterHistoricoMock.mockReturnValue({
+      response: Promise.resolve(HISTORICO_API),
+      abort: jest.fn(),
+    });
   });
 
-  afterEach(() => obterMock.mockReset());
+  afterEach(() => {
+    obterMock.mockReset();
+    obterHistoricoMock.mockReset();
+  });
 
   it("renderiza o cadastro dentro do layout", async () => {
     renderNaCasca();
@@ -141,6 +165,7 @@ describe("AtualizacaoServidorRF", () => {
       await screen.findByText("Gabriel Nascimento Arantes"),
     ).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(obterHistoricoMock).not.toHaveBeenCalled();
 
     await userEvent.click(
       screen.getByRole("button", { name: "Histórico de atualizações" }),
@@ -155,8 +180,9 @@ describe("AtualizacaoServidorRF", () => {
         "Consulte os motivos e as datas das atualizações realizadas no cadastro.",
       ),
     ).toBeInTheDocument();
-    expect(within(painel).getByText("Realocação")).toBeInTheDocument();
+    expect(await within(painel).findByText("Realocação")).toBeInTheDocument();
     expect(within(painel).getByText("15/03/2026")).toBeInTheDocument();
+    expect(obterHistoricoMock).toHaveBeenCalledWith("1234567");
     expect(document.querySelector(".ant-drawer-open")).toBeInTheDocument();
 
     const rodape = document.querySelector(".ant-drawer-footer") as HTMLElement;
