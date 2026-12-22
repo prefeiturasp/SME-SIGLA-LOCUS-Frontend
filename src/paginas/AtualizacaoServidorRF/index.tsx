@@ -29,6 +29,8 @@ export function AtualizacaoServidorRF() {
     salvar,
     recarregar,
     painelHistoricoAberto,
+    carregandoHistorico,
+    erroHistorico,
     salvando,
     possuiAlteracoes,
     formPronto,
@@ -109,6 +111,8 @@ export function AtualizacaoServidorRF() {
       <PainelHistoricoAtualizacoes
         aberto={painelHistoricoAberto}
         registros={historico}
+        carregando={carregandoHistorico}
+        erro={erroHistorico}
         aoFechar={fecharPainelHistorico}
       />
     </>

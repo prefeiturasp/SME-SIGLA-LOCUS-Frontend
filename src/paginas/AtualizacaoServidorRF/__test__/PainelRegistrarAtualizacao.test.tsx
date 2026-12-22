@@ -5,10 +5,17 @@ import {
   CAMINHOS,
   caminhoAtualizacaoRegistroFuncional,
 } from "@/rotas/caminhos";
+import { criarHistoricoAtualizacao } from "@/servicos/recursos/servidores";
 import { ComProvedores } from "@/testes/renderizarComTema";
 import { opcoesMotivoAtualizacao } from "../dados/dadosEstaticos";
 import { AtualizacaoServidorRF } from "../index";
 
+jest.mock("@/servicos/recursos/servidores", () => {
+  const real = jest.requireActual("@/servicos/recursos/servidores");
+  return { ...real, criarHistoricoAtualizacao: jest.fn() };
+});
+
+const criarMock = jest.mocked(criarHistoricoAtualizacao);
 const RF_TESTE = "1234567";
 
 function renderPagina() {
@@ -78,6 +85,20 @@ describe("opcoesMotivoAtualizacao", () => {
 });
 
 describe("PainelRegistrarAtualizacao", () => {
+  beforeEach(() => {
+    criarMock.mockReturnValue({
+      response: Promise.resolve({
+        uuid: "hist-1",
+        motivo: "Falecimento",
+        data_documento: "2026-03-15",
+        documento: "",
+      }),
+      abort: jest.fn(),
+    });
+  });
+
+  afterEach(() => criarMock.mockReset());
+
   it("comeca fechado e abre ao clicar em Nova atualizacao", async () => {
     const usuario = userEvent.setup();
     renderPagina();
@@ -179,9 +200,37 @@ describe("PainelRegistrarAtualizacao", () => {
 
     await registrar(usuario);
 
+    await waitFor(() =>
+      expect(criarMock).toHaveBeenCalledWith(RF_TESTE, {
+        motivo: "Falecimento",
+        data_documento: "2026-03-15",
+        documento: "",
+      }),
+    );
     expect(
       await screen.findByText("A atualização foi registrada."),
     ).toBeInTheDocument();
     await esperarPainelFechar();
+  });
+
+  it("mantem o painel aberto quando o POST falha", async () => {
+    criarMock.mockReturnValue({
+      response: Promise.reject(new Error("falha")),
+      abort: jest.fn(),
+    });
+    const usuario = userEvent.setup();
+    renderPagina();
+    await abrirPainel(usuario);
+    await escolherMotivo(usuario, "Falecimento");
+    await informarData(usuario, "15/03/2026");
+
+    await registrar(usuario);
+
+    expect(
+      await screen.findByText(
+        "Não conseguimos registrar a atualização. Por favor, tente novamente!",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 });

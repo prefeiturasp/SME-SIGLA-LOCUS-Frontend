@@ -1,55 +1,116 @@
 import { useCallback, useMemo, useState } from "react";
+import { useParams } from "react-router-dom";
+import { zodResolver } from "@hookform/resolvers/zod";
 import type { Dayjs } from "dayjs";
+import { useForm } from "react-hook-form";
 import { useNotificacao } from "@/hooks/useNotificacao";
-import { validarRegistroAtualizacao } from "@/paginas/validacoes/registrarAtualizacao";
+import {
+  formRegistrarAtualizacaoSchema,
+  type FormRegistrarAtualizacao,
+  validarRegistroAtualizacao,
+} from "@/paginas/validacoes/registrarAtualizacao";
 import type { EstadoRegistrarAtualizacao } from "./type";
+import { usePostHistoricoAtualizacao } from "./usePostHistoricoAtualizacao";
+
+const VALORES_INICIAIS: FormRegistrarAtualizacao = {
+  motivo: "",
+  dataDocumento: null,
+  documento: "",
+};
 
 export function useRegistrarAtualizacao(): EstadoRegistrarAtualizacao {
+  const { rf = "" } = useParams();
   const notificacao = useNotificacao();
+  const postHistorico = usePostHistoricoAtualizacao(rf);
+
+  const form = useForm<FormRegistrarAtualizacao>({
+    resolver: zodResolver(formRegistrarAtualizacaoSchema),
+    defaultValues: VALORES_INICIAIS,
+    mode: "onSubmit",
+  });
 
   const [aberto, setAberto] = useState(false);
-  const [motivo, setMotivo] = useState<string>();
-  const [dataDocumento, setDataDocumento] = useState<Dayjs | null>(null);
-  const [documento, setDocumento] = useState("");
-  const [erroMotivo, setErroMotivo] = useState<string>();
-  const [erroDataDocumento, setErroDataDocumento] = useState<string>();
+  const motivo = form.watch("motivo") || undefined;
+  const dataDocumento = form.watch("dataDocumento");
+  const documento = form.watch("documento");
+  const erroMotivo = form.formState.errors.motivo?.message;
+  const erroDataDocumento = form.formState.errors.dataDocumento?.message;
 
-  const abrir = useCallback(() => setAberto(true), []);
+  const abrir = useCallback(() => {
+    form.reset(VALORES_INICIAIS);
+    setAberto(true);
+  }, [form]);
 
   const fechar = useCallback(() => {
+    if (postHistorico.isPending) return;
     setAberto(false);
-    setMotivo(undefined);
-    setDataDocumento(null);
-    setDocumento("");
-    setErroMotivo(undefined);
-    setErroDataDocumento(undefined);
-  }, []);
+    form.reset(VALORES_INICIAIS);
+  }, [form, postHistorico.isPending]);
 
-  const alterarMotivo = useCallback((valor?: string) => {
-    setMotivo(valor);
-    setErroMotivo(undefined);
-  }, []);
+  const alterarMotivo = useCallback(
+    (valor?: string) => {
+      form.setValue("motivo", valor ?? "");
+      form.clearErrors("motivo");
+    },
+    [form],
+  );
 
-  const alterarDataDocumento = useCallback((valor: Dayjs | null) => {
-    setDataDocumento(valor);
-    setErroDataDocumento(undefined);
-  }, []);
+  const alterarDataDocumento = useCallback(
+    (valor: Dayjs | null) => {
+      form.setValue("dataDocumento", valor);
+      form.clearErrors("dataDocumento");
+    },
+    [form],
+  );
+
+  const alterarDocumento = useCallback(
+    (valor: string) => {
+      form.setValue("documento", valor);
+    },
+    [form],
+  );
 
   const registrar = useCallback(() => {
-    const validacao = validarRegistroAtualizacao({ motivo, dataDocumento });
+    const valores = form.getValues();
+    const validacao = validarRegistroAtualizacao({
+      motivo: valores.motivo,
+      dataDocumento: valores.dataDocumento,
+    });
 
     if (!validacao.ok) {
-      setErroMotivo(validacao.erroMotivo);
-      setErroDataDocumento(validacao.erroDataDocumento);
+      if (validacao.erroMotivo) {
+        form.setError("motivo", { message: validacao.erroMotivo });
+      }
+      if (validacao.erroDataDocumento) {
+        form.setError("dataDocumento", {
+          message: validacao.erroDataDocumento,
+        });
+      }
       return;
     }
 
-    notificacao.sucesso({
-      titulo: "Sucesso!",
-      texto: "A atualização foi registrada.",
-    });
-    fechar();
-  }, [motivo, dataDocumento, notificacao, fechar]);
+    void postHistorico
+      .mutateAsync({
+        motivo: valores.motivo.trim(),
+        data_documento: valores.dataDocumento!.format("YYYY-MM-DD"),
+        documento: valores.documento.trim(),
+      })
+      .then(() => {
+        notificacao.sucesso({
+          titulo: "Sucesso!",
+          texto: "A atualização foi registrada.",
+        });
+        setAberto(false);
+        form.reset(VALORES_INICIAIS);
+      })
+      .catch(() => {
+        notificacao.erro({
+          titulo: "Erro",
+          texto:
+            "Não conseguimos registrar a atualização. Por favor, tente novamente!",
+        });
+      });
+  }, [form, notificacao, postHistorico]);
 
   return useMemo(
     () => ({
@@ -63,8 +124,9 @@ export function useRegistrarAtualizacao(): EstadoRegistrarAtualizacao {
       fechar,
       alterarMotivo,
       alterarDataDocumento,
-      alterarDocumento: setDocumento,
+      alterarDocumento,
       registrar,
+      registrando: postHistorico.isPending,
     }),
     [
       aberto,
@@ -77,7 +139,9 @@ export function useRegistrarAtualizacao(): EstadoRegistrarAtualizacao {
       fechar,
       alterarMotivo,
       alterarDataDocumento,
+      alterarDocumento,
       registrar,
+      postHistorico.isPending,
     ],
   );
 }

@@ -1,10 +1,12 @@
 import { http } from "@/servicos/http";
 import {
   atualizarServidorAtivo,
+  criarHistoricoAtualizacao,
   ErroCadastroDesatualizado,
   listarServidores,
   listarTodosServidores,
   TAMANHO_PAGINA_LISTA_COMPLETA,
+  obterHistoricoAtualizacoes,
   obterServidorAtivo,
   pesquisarServidores,
   reativarServidor,
@@ -16,6 +18,7 @@ jest.mock("@/servicos/http", () => ({
   http: {
     get: jest.fn(),
     patch: jest.fn(),
+    post: jest.fn(),
   },
 }));
 
@@ -25,6 +28,9 @@ describe("URL", () => {
   it("monta as rotas unificadas do BFF", () => {
     expect(URL.servidores()).toBe("/api/v1/locus/servidores/");
     expect(URL.servidor("1234567")).toBe("/api/v1/locus/servidores/1234567/");
+    expect(URL.historicoAtualizacoes("1234567")).toBe(
+      "/api/v1/locus/servidores/1234567/historico-atualizacoes/",
+    );
   });
 });
 
@@ -355,6 +361,131 @@ describe("atualizarServidorAtivo", () => {
     await expect(
       atualizarServidorAtivo("1234567", { realocado: true }).response,
     ).rejects.toBeInstanceOf(ErroCadastroDesatualizado);
+  });
+});
+
+const HISTORICO_API = {
+  uuid: "hist-1",
+  servidor_uuid: "srv-1",
+  servidor_registro_funcional: "1234567",
+  servidor_status: "ATIVO",
+  motivo: "Realocação",
+  data_documento: "2026-03-15",
+  documento: "Portaria nº 184/2026",
+  criado_em: "2026-03-15T12:00:00Z",
+  atualizado_em: "2026-03-15T12:00:00Z",
+};
+
+describe("obterHistoricoAtualizacoes", () => {
+  beforeEach(() => {
+    httpMock.get.mockReset();
+  });
+
+  it("lista o historico do RF", async () => {
+    httpMock.get.mockResolvedValueOnce({ data: [HISTORICO_API] });
+
+    const historico = await obterHistoricoAtualizacoes("1234567").response;
+
+    expect(httpMock.get).toHaveBeenCalledWith(
+      "/api/v1/locus/servidores/1234567/historico-atualizacoes/",
+      expect.any(Object),
+    );
+    expect(historico).toHaveLength(1);
+    expect(historico[0]?.motivo).toBe("Realocação");
+    expect(historico[0]?.documento).toBe("Portaria nº 184/2026");
+  });
+
+  it("converte documento nulo em string vazia", async () => {
+    httpMock.get.mockResolvedValueOnce({
+      data: [{ ...HISTORICO_API, documento: null }],
+    });
+
+    const historico = await obterHistoricoAtualizacoes("1234567").response;
+
+    expect(historico[0]?.documento).toBe("");
+  });
+
+  it("converte 404 em ServidorNaoEncontradoError", async () => {
+    const { AxiosError } = await import("axios");
+    httpMock.get.mockRejectedValueOnce(
+      new AxiosError("Not Found", "ERR_BAD_REQUEST", undefined, undefined, {
+        status: 404,
+        data: {},
+        statusText: "Not Found",
+        headers: {},
+        config: {} as never,
+      }),
+    );
+
+    await expect(
+      obterHistoricoAtualizacoes("0000000").response,
+    ).rejects.toBeInstanceOf(ServidorNaoEncontradoError);
+  });
+
+  it("permite cancelar a consulta", () => {
+    httpMock.get.mockResolvedValueOnce({ data: [] });
+    const { abort } = obterHistoricoAtualizacoes("1234567");
+
+    expect(() => abort()).not.toThrow();
+  });
+});
+
+describe("criarHistoricoAtualizacao", () => {
+  beforeEach(() => {
+    httpMock.post.mockReset();
+  });
+
+  it("envia motivo, data_documento e documento", async () => {
+    httpMock.post.mockResolvedValueOnce({ data: HISTORICO_API });
+
+    const criado = await criarHistoricoAtualizacao("1234567", {
+      motivo: "Realocação",
+      data_documento: "2026-03-15",
+      documento: "Portaria nº 184/2026",
+    }).response;
+
+    expect(httpMock.post).toHaveBeenCalledWith(
+      "/api/v1/locus/servidores/1234567/historico-atualizacoes/",
+      {
+        motivo: "Realocação",
+        data_documento: "2026-03-15",
+        documento: "Portaria nº 184/2026",
+      },
+      expect.any(Object),
+    );
+    expect(criado.uuid).toBe("hist-1");
+  });
+
+  it("converte 404 em ServidorNaoEncontradoError", async () => {
+    const { AxiosError } = await import("axios");
+    httpMock.post.mockRejectedValueOnce(
+      new AxiosError("Not Found", "ERR_BAD_REQUEST", undefined, undefined, {
+        status: 404,
+        data: {},
+        statusText: "Not Found",
+        headers: {},
+        config: {} as never,
+      }),
+    );
+
+    await expect(
+      criarHistoricoAtualizacao("0000000", {
+        motivo: "Ingresso",
+        data_documento: "2026-03-15",
+        documento: "",
+      }).response,
+    ).rejects.toBeInstanceOf(ServidorNaoEncontradoError);
+  });
+
+  it("permite cancelar o envio", () => {
+    httpMock.post.mockResolvedValueOnce({ data: HISTORICO_API });
+    const { abort } = criarHistoricoAtualizacao("1234567", {
+      motivo: "Ingresso",
+      data_documento: "2026-03-15",
+      documento: "",
+    });
+
+    expect(() => abort()).not.toThrow();
   });
 });
 

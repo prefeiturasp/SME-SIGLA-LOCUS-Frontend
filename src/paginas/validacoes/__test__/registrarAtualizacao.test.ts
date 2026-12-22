@@ -1,5 +1,8 @@
 import dayjs from "dayjs";
-import { validarRegistroAtualizacao } from "../registrarAtualizacao";
+import {
+  formRegistrarAtualizacaoSchema,
+  validarRegistroAtualizacao,
+} from "../registrarAtualizacao";
 import { MENSAGENS_VALIDACAO } from "../registrarUnidadeEducacional";
 
 describe("validarRegistroAtualizacao", () => {
@@ -41,5 +44,27 @@ describe("validarRegistroAtualizacao", () => {
         dataDocumento: dayjs("2026-03-15"),
       }),
     ).toEqual({ ok: true });
+  });
+});
+
+describe("formRegistrarAtualizacaoSchema", () => {
+  it("rejeita motivo vazio e data ausente", () => {
+    const resultado = formRegistrarAtualizacaoSchema.safeParse({
+      motivo: "",
+      dataDocumento: null,
+      documento: "",
+    });
+
+    expect(resultado.success).toBe(false);
+  });
+
+  it("aceita motivo, data e documento opcional", () => {
+    const resultado = formRegistrarAtualizacaoSchema.safeParse({
+      motivo: "Ingresso",
+      dataDocumento: dayjs("2026-03-15"),
+      documento: "",
+    });
+
+    expect(resultado.success).toBe(true);
   });
 });

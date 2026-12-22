@@ -113,6 +113,33 @@ export interface PaginaServidores {
   previous: string | null;
   results: ServidorAtivo[];
 }
+export const historicoAtualizacaoSchema = z.object({
+  uuid: z.string(),
+  servidor_uuid: z.string().optional(),
+  servidor_registro_funcional: z.string().optional(),
+  servidor_status: z.string().optional(),
+  motivo: z.string(),
+  data_documento: z.string(),
+  documento: z
+    .union([z.string(), z.null(), z.undefined()])
+    .transform((valor) => valor ?? ""),
+  criado_em: z.string().optional(),
+  atualizado_em: z.string().optional(),
+});
+export type HistoricoAtualizacao = z.infer<typeof historicoAtualizacaoSchema>;
+
+export const listaHistoricoAtualizacoesSchema = z.array(
+  historicoAtualizacaoSchema,
+);
+
+export const payloadHistoricoAtualizacaoSchema = z.object({
+  motivo: z.string(),
+  data_documento: z.string(),
+  documento: z.string(),
+});
+export type PayloadHistoricoAtualizacao = z.infer<
+  typeof payloadHistoricoAtualizacaoSchema
+>;
 
 /** Campos que podem ser enviados no PATCH parcial do servidor ativo. */
 export type CamposParciaisServidorAtivo = Partial<

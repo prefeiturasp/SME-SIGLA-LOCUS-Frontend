@@ -1,4 +1,4 @@
-import { Button, Table } from "antd";
+import { Alert, Button, Spin, Table } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import dayjs from "dayjs";
 import { PainelLateral } from "@/componentes/PainelLateral";
@@ -15,7 +15,13 @@ const colunas: ColumnsType<RegistroAtualizacao> = [
     width: 120,
     render: (data: string) => dayjs(data).format("DD/MM/YYYY"),
   },
-  { title: "Portaria", dataIndex: "portaria", key: "portaria", width: 120 },
+  {
+    title: "Portaria",
+    dataIndex: "portaria",
+    key: "portaria",
+    width: 120,
+    render: (portaria?: string) => portaria ?? SEM_VALOR,
+  },
   {
     title: "Documento",
     dataIndex: "documento",
@@ -28,12 +34,16 @@ export interface PainelHistoricoAtualizacoesProps {
   aberto: boolean;
   registros: RegistroAtualizacao[];
   aoFechar: () => void;
+  carregando?: boolean;
+  erro?: string;
 }
 
 export function PainelHistoricoAtualizacoes({
   aberto,
   registros,
   aoFechar,
+  carregando = false,
+  erro,
 }: PainelHistoricoAtualizacoesProps) {
   return (
     <PainelLateral
@@ -47,13 +57,19 @@ export function PainelHistoricoAtualizacoes({
         </Button>
       }
     >
-      <Table
-        rowKey="id"
-        columns={colunas}
-        dataSource={registros}
-        pagination={false}
-        rowClassName={(_, indice) => (indice % 2 === 1 ? "linhaPar" : "")}
-      />
+      {erro ? (
+        <Alert type="error" showIcon message={erro} />
+      ) : (
+        <Spin spinning={carregando}>
+          <Table
+            rowKey="id"
+            columns={colunas}
+            dataSource={registros}
+            pagination={false}
+            rowClassName={(_, indice) => (indice % 2 === 1 ? "linhaPar" : "")}
+          />
+        </Spin>
+      )}
     </PainelLateral>
   );
 }

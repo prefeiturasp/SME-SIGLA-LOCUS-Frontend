@@ -12,6 +12,8 @@ export interface DetalheServidor {
   abrirPainelHistorico: () => void;
   fecharPainelHistorico: () => void;
   carregando: boolean;
+  carregandoHistorico: boolean;
+  erroHistorico?: string;
   salvando: boolean;
   possuiAlteracoes: boolean;
   erroCarregamento?: string;
@@ -32,4 +34,5 @@ export interface EstadoRegistrarAtualizacao {
   alterarDataDocumento: (valor: Dayjs | null) => void;
   alterarDocumento: (valor: string) => void;
   registrar: () => void;
+  registrando: boolean;
 }

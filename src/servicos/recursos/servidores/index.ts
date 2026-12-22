@@ -9,13 +9,18 @@ import {
 import {
   ErroCadastroDesatualizado,
   listaPaginadaRelatorioSchema,
+  historicoAtualizacaoSchema,
+  listaHistoricoAtualizacoesSchema,
   listaPaginadaServidoresSchema,
   listaServidoresSchema,
+  payloadHistoricoAtualizacaoSchema,
   ServidorNaoEncontradoError,
   servidorAtivoSchema,
   type CamposParciaisServidorAtivo,
   type ConsultaServidores,
   type PaginaServidores,
+  type HistoricoAtualizacao,
+  type PayloadHistoricoAtualizacao,
   type ServidorAtivo,
   type ServidorResumo,
 } from "./tipos";
@@ -30,6 +35,8 @@ export const URL = {
     `/api/v1/locus/servidores/${encodeURIComponent(rf)}/`,
   reativar: (rf: string) =>
     `/api/v1/servidores/${encodeURIComponent(rf)}/reativar/`,
+  historicoAtualizacoes: (rf: string) =>
+    `/api/v1/locus/servidores/${encodeURIComponent(rf)}/historico-atualizacoes/`,
 };
 
 export const LIMITE_SUGESTOES = 50;
@@ -188,6 +195,51 @@ export const obterServidorAtivo = (
       }
       throw erro;
     });
+
+  return { response, abort: () => controlador.abort() };
+};
+
+function tratarServidorInexistente(erro: unknown): never {
+  if (isAxiosError(erro) && erro.response?.status === 404) {
+    throw new ServidorNaoEncontradoError();
+  }
+  throw erro;
+}
+
+export const obterHistoricoAtualizacoes = (
+  rf: string,
+  axiosRequestConfig?: AxiosRequestConfig,
+) => {
+  const controlador = new AbortController();
+
+  const response: Promise<HistoricoAtualizacao[]> = http
+    .get(URL.historicoAtualizacoes(rf), {
+      ...axiosRequestConfig,
+      signal: axiosRequestConfig?.signal ?? controlador.signal,
+    })
+    .then((resposta) =>
+      listaHistoricoAtualizacoesSchema.parse(resposta.data),
+    )
+    .catch(tratarServidorInexistente);
+
+  return { response, abort: () => controlador.abort() };
+};
+
+export const criarHistoricoAtualizacao = (
+  rf: string,
+  payload: PayloadHistoricoAtualizacao,
+  axiosRequestConfig?: AxiosRequestConfig,
+) => {
+  const controlador = new AbortController();
+  const corpo = payloadHistoricoAtualizacaoSchema.parse(payload);
+
+  const response: Promise<HistoricoAtualizacao> = http
+    .post(URL.historicoAtualizacoes(rf), corpo, {
+      ...axiosRequestConfig,
+      signal: axiosRequestConfig?.signal ?? controlador.signal,
+    })
+    .then((resposta) => historicoAtualizacaoSchema.parse(resposta.data))
+    .catch(tratarServidorInexistente);
 
   return { response, abort: () => controlador.abort() };
 };
