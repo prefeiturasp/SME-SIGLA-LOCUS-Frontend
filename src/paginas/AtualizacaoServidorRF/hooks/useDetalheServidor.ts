@@ -8,7 +8,7 @@ import {
   formServidorAtivoSchema,
 } from "@/paginas/validacoes/servidorAtivo";
 import { ErroCadastroDesatualizado } from "@/servicos/recursos/servidores";
-import { historicoAtualizacoesEstatico } from "../dados/dadosEstaticos";
+import { mapearHistoricoAtualizacao } from "../dados/mapearHistoricoAtualizacao";
 import {
   apenasCamposAlterados,
   converterServidorAtivoEmForm,
@@ -16,6 +16,7 @@ import {
   type FormServidorAtivo,
 } from "../dados/mapearServidorAtivo";
 import type { DetalheServidor } from "./type";
+import { useGetHistoricoAtualizacoes } from "./useGetHistoricoAtualizacoes";
 import { useGetServidorAtivo } from "./useGetServidorAtivo";
 import {
   extrairErrosDeValidacao,
@@ -28,6 +29,8 @@ export function useDetalheServidor(): DetalheServidor {
 
   const getServidor = useGetServidorAtivo(rf);
   const patchServidor = usePatchServidorAtivo(rf);
+  const [painelHistoricoAberto, setPainelHistoricoAberto] = useState(false);
+  const getHistorico = useGetHistoricoAtualizacoes(rf, painelHistoricoAberto);
 
   const form = useForm<FormServidorAtivo>({
     resolver: zodResolver(formServidorAtivoSchema),
@@ -38,8 +41,6 @@ export function useDetalheServidor(): DetalheServidor {
     string,
     string | boolean | null
   > | null>(null);
-  const [painelHistoricoAberto, setPainelHistoricoAberto] = useState(false);
-
   const aplicarCadastro = useCallback(
     (formCarregado: FormServidorAtivo) => {
       form.reset(formCarregado);
@@ -132,11 +133,15 @@ export function useDetalheServidor(): DetalheServidor {
       ? formAtual
       : formCarregado,
     formPronto: Boolean(formAtual.servidor),
-    historico: painelHistoricoAberto ? historicoAtualizacoesEstatico : [],
+    historico: (getHistorico.data ?? []).map(mapearHistoricoAtualizacao),
     painelHistoricoAberto,
     abrirPainelHistorico: () => setPainelHistoricoAberto(true),
     fecharPainelHistorico: () => setPainelHistoricoAberto(false),
     carregando: getServidor.isLoading,
+    carregandoHistorico: getHistorico.isLoading || getHistorico.isFetching,
+    erroHistorico: getHistorico.isError
+      ? "Não conseguimos carregar o histórico. Por favor, tente novamente!"
+      : undefined,
     salvando: patchServidor.isPending,
     possuiAlteracoes,
     erroCarregamento: getServidor.isError

@@ -12,7 +12,7 @@ export interface RegistroAtualizacao {
   id: string;
   motivo: string;
   data: string;
-  portaria: string;
+  portaria?: string;
   documento?: string;
 }
 
