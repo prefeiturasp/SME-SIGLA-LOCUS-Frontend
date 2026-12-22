@@ -23,7 +23,11 @@ export function PainelRegistrarAtualizacao({
           <Button type="default" onClick={estado.fechar}>
             Cancelar
           </Button>
-          <Button type="primary" onClick={estado.registrar}>
+          <Button
+            type="primary"
+            onClick={estado.registrar}
+            loading={estado.registrando}
+          >
             Registrar atualização
           </Button>
         </>

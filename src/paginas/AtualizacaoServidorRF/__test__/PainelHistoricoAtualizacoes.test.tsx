@@ -84,4 +84,47 @@ describe("PainelHistoricoAtualizacoes", () => {
 
     expect(aoFechar).toHaveBeenCalledTimes(1);
   });
+
+  it("mostra o erro de carregamento do historico", () => {
+    render(
+      <ComProvedores>
+        <PainelHistoricoAtualizacoes
+          aberto
+          registros={[]}
+          erro="Não conseguimos carregar o histórico. Por favor, tente novamente!"
+          aoFechar={jest.fn()}
+        />
+      </ComProvedores>,
+    );
+
+    expect(
+      screen.getByText(
+        "Não conseguimos carregar o histórico. Por favor, tente novamente!",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  it("mostra traco na portaria quando o valor nao veio", () => {
+    render(
+      <ComProvedores>
+        <PainelHistoricoAtualizacoes
+          aberto
+          registros={[
+            {
+              id: "a1",
+              motivo: "Realocação",
+              data: "2026-03-15",
+              documento: "Portaria nº 184/2026",
+            },
+          ]}
+          aoFechar={jest.fn()}
+        />
+      </ComProvedores>,
+    );
+
+    const linha = screen.getByText("Realocação").closest("tr") as HTMLElement;
+    expect(within(linha).getAllByText("-")).toHaveLength(1);
+    expect(within(linha).getByText("Portaria nº 184/2026")).toBeInTheDocument();
+  });
 });
