@@ -6,17 +6,18 @@ import {
   CHAVES_COLUNAS_PADRAO,
   COLUNAS_TABELA_SERVIDORES,
   servidoresAtivosEstaticos,
-  type ChaveColunaServidor,
 } from "../dados/dadosEstaticos";
+import type { ChaveColunaServidor } from "../type";
 
 function colunasPorChaves(chaves: ChaveColunaServidor[]) {
-  return chaves.map(
-    (chave) =>
-      COLUNAS_TABELA_SERVIDORES.find((coluna) => coluna.chave === chave)!,
+  return chaves.map((chave) =>
+    COLUNAS_TABELA_SERVIDORES.find((coluna) => coluna.chave === chave)!,
   );
 }
 
-function renderizarTabela(chaves: ChaveColunaServidor[] = CHAVES_COLUNAS_PADRAO) {
+function renderizarTabela(
+  chaves: ChaveColunaServidor[] = CHAVES_COLUNAS_PADRAO,
+) {
   const aoPersonalizarColunas = jest.fn();
   const aoVerDetalhes = jest.fn();
 
@@ -87,9 +88,7 @@ describe("CardTabelaServidores", () => {
     const celulas = within(primeiraLinha)
       .getAllByRole("cell")
       .map((celula) => celula.textContent);
-    expect(celulas).toEqual(
-      expect.arrayContaining(["40", "1", "1"]),
-    );
+    expect(celulas).toEqual(expect.arrayContaining(["40", "1", "1"]));
   });
 
   it("dispara aoPersonalizarColunas ao clicar no botao de personalizar", async () => {

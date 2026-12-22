@@ -1,6 +1,4 @@
-import {
-  servidoresAtivosEstaticos,
-} from "../dadosEstaticos";
+import { servidoresAtivosEstaticos } from "../dadosEstaticos";
 import { filtrarServidores } from "../filtrarServidores";
 
 describe("filtrarServidores", () => {
