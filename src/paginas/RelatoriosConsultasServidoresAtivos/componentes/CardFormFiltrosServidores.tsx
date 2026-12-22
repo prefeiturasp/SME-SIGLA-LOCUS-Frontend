@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import {
   Button,
@@ -11,12 +11,17 @@ import {
   Select,
   Typography,
 } from "antd";
-import type { Dayjs } from "dayjs";
 import { FormItem } from "@/estilos";
+import { catalogoFiltrosServidores } from "../dados/catalogoFiltrosServidores";
 import {
   MENSAGEM_FILTRO_OBRIGATORIO,
   opcoesFiltrosServidores,
 } from "../dados/dadosEstaticos";
+import { unidadesDaDre } from "../dados/montarOpcoesFiltros";
+import type {
+  CardFormFiltrosServidoresProps,
+  FiltrosServidores,
+} from "../type";
 import {
   AlertaErroFiltro,
   DatePickerFiltro,
@@ -25,28 +30,8 @@ import {
 
 const { Paragraph } = Typography;
 
-export type FiltrosServidores = {
-  nome?: string;
-  rf?: string;
-  cpf?: string;
-  dre?: string;
-  unidadeEducacional?: string;
-  cargoAtual?: string;
-  tipoLaudo?: string;
-  grupoAtividades?: string;
-  tipoVaga?: string;
-  liminar?: string;
-  retornoAfastamento?: Dayjs | null;
-};
-
 const DESCRICAO_PADRAO_FILTROS_SERVIDORES =
   "Consulte as informações dos servidores com perfis ativos na SME. Se necessário, utilize os filtros para refinar a sua busca.";
-
-export interface CardFormFiltrosServidoresProps {
-  descricao?: string;
-  aoBuscar?: (filtros: FiltrosServidores) => void;
-  aoLimpar?: () => void;
-}
 
 function campoPreenchido(valor: unknown): boolean {
   if (valor == null) return false;
@@ -60,12 +45,27 @@ function temPeloMenosUmFiltro(valores: FiltrosServidores): boolean {
 
 export function CardFormFiltrosServidores({
   descricao = DESCRICAO_PADRAO_FILTROS_SERVIDORES,
+  rotuloCargo = "Cargo atual",
+  opcoesDre = catalogoFiltrosServidores.dre,
+  opcoesCargo = catalogoFiltrosServidores.cargoAtual,
+  opcoesUnidade = catalogoFiltrosServidores.unidadeEducacional,
+  errosValidacao,
   aoBuscar,
   aoLimpar,
 }: CardFormFiltrosServidoresProps) {
   const [form] = Form.useForm<FiltrosServidores>();
   const [erroFiltro, setErroFiltro] = useState<string>();
   const dreSelecionada = Form.useWatch("dre", form);
+
+  useEffect(() => {
+    if (!errosValidacao) return;
+    form.setFields(
+      Object.entries(errosValidacao).map(([campo, mensagem]) => ({
+        name: campo as keyof FiltrosServidores,
+        errors: mensagem ? [mensagem] : [],
+      })),
+    );
+  }, [errosValidacao, form]);
 
   return (
     <Card>
@@ -109,7 +109,7 @@ export function CardFormFiltrosServidores({
               <Select
                 placeholder="Selecione"
                 allowClear
-                options={opcoesFiltrosServidores.dre}
+                options={opcoesDre}
                 onChange={() => {
                   form.setFieldValue("unidadeEducacional", undefined);
                 }}
@@ -123,16 +123,16 @@ export function CardFormFiltrosServidores({
                 placeholder="Selecione"
                 allowClear
                 disabled={!dreSelecionada}
-                options={opcoesFiltrosServidores.unidadeEducacional}
+                options={unidadesDaDre(opcoesUnidade, dreSelecionada)}
               />
             </FormItem>
           </Col>
           <Col xs={24} sm={12} lg={6}>
-            <FormItem label="Cargo atual" name="cargoAtual">
+            <FormItem label={rotuloCargo} name="cargoAtual">
               <Select
                 placeholder="Selecione"
                 allowClear
-                options={opcoesFiltrosServidores.cargoAtual}
+                options={opcoesCargo}
               />
             </FormItem>
           </Col>
@@ -175,10 +175,7 @@ export function CardFormFiltrosServidores({
           </Col>
           <Col xs={24} sm={12} lg={8}>
             <FormItem label="Retorno do afastamento" name="retornoAfastamento">
-              <DatePickerFiltro
-                format="DD/MM/YYYY"
-                placeholder="00/00/0000"
-              />
+              <DatePickerFiltro format="DD/MM/YYYY" placeholder="00/00/0000" />
             </FormItem>
           </Col>
 

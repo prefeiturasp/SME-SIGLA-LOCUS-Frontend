@@ -1,10 +1,7 @@
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { Button, Checkbox, Typography } from "antd";
 import { PainelLateral } from "@/componentes/PainelLateral";
-import type {
-  ChaveColunaServidor,
-  DefinicaoColunaServidor,
-} from "../dados/dadosEstaticos";
+import type { PainelPersonalizarColunasProps } from "../type";
 import {
   AlertaLimiteColunas,
   ContadorColunasSelecionadas,
@@ -15,17 +12,6 @@ import {
 } from "../Estilos";
 
 const { Paragraph } = Typography;
-
-export interface PainelPersonalizarColunasProps {
-  aberto: boolean;
-  colunas: DefinicaoColunaServidor[];
-  selecao: ChaveColunaServidor[];
-  limite: number;
-  exibirAlertaLimite: boolean;
-  aoAlternar: (chave: ChaveColunaServidor, marcada: boolean) => void;
-  aoSalvar: () => void;
-  aoFechar: () => void;
-}
 
 export function PainelPersonalizarColunas({
   aberto,
@@ -59,9 +45,9 @@ export function PainelPersonalizarColunas({
     >
       <ConteudoPersonalizarColunas>
         <Paragraph>
-          Selecione até {limite} informações para compor as colunas da tabela
-          e defina a ordem de exibição. As demais informações estarão
-          disponíveis em &quot;Mais detalhes&quot;.
+          Selecione até {limite} informações para compor as colunas da tabela e
+          defina a ordem de exibição. As demais informações estarão disponíveis
+          em &quot;Mais detalhes&quot;.
         </Paragraph>
         <TituloSeletorColunas>
           Colunas da tabela de servidores

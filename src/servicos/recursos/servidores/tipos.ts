@@ -62,10 +62,18 @@ export const servidorAtivoSchema = z.object({
 });
 export type ServidorAtivo = z.infer<typeof servidorAtivoSchema>;
 
+const linksPaginacaoSchema = z
+  .object({
+    next: z.string().nullable().optional(),
+    previous: z.string().nullable().optional(),
+  })
+  .optional();
+
 export const listaPaginadaServidoresSchema = z.object({
   count: z.number().optional(),
   next: z.string().nullable().optional(),
   previous: z.string().nullable().optional(),
+  links: linksPaginacaoSchema,
   results: z.array(
     z.object({
       registro_funcional: z.string(),
@@ -74,6 +82,37 @@ export const listaPaginadaServidoresSchema = z.object({
     }),
   ),
 });
+
+export const listaPaginadaRelatorioSchema = z.object({
+  count: z.number().optional(),
+  next: z.string().nullable().optional(),
+  previous: z.string().nullable().optional(),
+  links: linksPaginacaoSchema,
+  results: z.array(servidorAtivoSchema),
+});
+
+export interface ConsultaServidores {
+  status: "ATIVO" | "VACANCIADO";
+  nome?: string;
+  registro_funcional?: string;
+  cpf?: string;
+  lotacao_dre?: string;
+  lotacao_codigo_eol?: string;
+  codigo_cargo?: string;
+  readaptacao_tipo_laudo?: string;
+  readaptacao_atividade?: string;
+  tipo_vaga_ocupada?: string;
+  liminar?: boolean;
+  page?: number;
+  page_size?: number;
+}
+
+export interface PaginaServidores {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: ServidorAtivo[];
+}
 
 /** Campos que podem ser enviados no PATCH parcial do servidor ativo. */
 export type CamposParciaisServidorAtivo = Partial<

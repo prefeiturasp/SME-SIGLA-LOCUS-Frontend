@@ -1,7 +1,7 @@
-import { Button } from "antd";
+import { Button, Spin } from "antd";
 import { PainelLateral } from "@/componentes/PainelLateral";
 import { CardTitulo } from "@/estilos";
-import type { SecaoDetalheServidor } from "@/paginas/RelatoriosConsultasServidoresAtivos/dados/dadosEstaticos";
+import type { PainelMaisDetalhesProps } from "../type";
 import {
   CabecalhoSecaoDetalhes,
   CampoDetalhe,
@@ -13,15 +13,10 @@ import {
   ValorCampoDetalhe,
 } from "../Estilos";
 
-export interface PainelMaisDetalhesProps {
-  aberto: boolean;
-  secoes: SecaoDetalheServidor[];
-  aoFechar: () => void;
-}
-
 export function PainelMaisDetalhes({
   aberto,
   secoes,
+  carregando = false,
   aoFechar,
 }: PainelMaisDetalhesProps) {
   return (
@@ -36,24 +31,28 @@ export function PainelMaisDetalhes({
         </Button>
       }
     >
-      <ListaSecoesDetalhes>
-        {secoes.map((secao) => (
-          <SecaoDetalhes key={secao.titulo} aria-label={secao.titulo}>
-            <CabecalhoSecaoDetalhes>
-              <CardTitulo>{secao.titulo}</CardTitulo>
-              <DescricaoSecaoDetalhes>{secao.descricao}</DescricaoSecaoDetalhes>
-            </CabecalhoSecaoDetalhes>
-            <CamposSecaoDetalhes $colunas={3}>
-              {secao.campos.map((campo) => (
-                <CampoDetalhe key={campo.rotulo}>
-                  <RotuloCampoDetalhe>{campo.rotulo}</RotuloCampoDetalhe>
-                  <ValorCampoDetalhe>{campo.valor}</ValorCampoDetalhe>
-                </CampoDetalhe>
-              ))}
-            </CamposSecaoDetalhes>
-          </SecaoDetalhes>
-        ))}
-      </ListaSecoesDetalhes>
+      <Spin spinning={carregando}>
+        <ListaSecoesDetalhes>
+          {secoes.map((secao) => (
+            <SecaoDetalhes key={secao.titulo} aria-label={secao.titulo}>
+              <CabecalhoSecaoDetalhes>
+                <CardTitulo>{secao.titulo}</CardTitulo>
+                <DescricaoSecaoDetalhes>
+                  {secao.descricao}
+                </DescricaoSecaoDetalhes>
+              </CabecalhoSecaoDetalhes>
+              <CamposSecaoDetalhes $colunas={3}>
+                {secao.campos.map((campo) => (
+                  <CampoDetalhe key={campo.rotulo}>
+                    <RotuloCampoDetalhe>{campo.rotulo}</RotuloCampoDetalhe>
+                    <ValorCampoDetalhe>{campo.valor}</ValorCampoDetalhe>
+                  </CampoDetalhe>
+                ))}
+              </CamposSecaoDetalhes>
+            </SecaoDetalhes>
+          ))}
+        </ListaSecoesDetalhes>
+      </Spin>
     </PainelLateral>
   );
 }

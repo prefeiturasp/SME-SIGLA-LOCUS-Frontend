@@ -1,17 +1,11 @@
 import dayjs from "dayjs";
 import type { OpcaoSelecao } from "@/servicos/recursos/unidadesEducacionais/tipos";
 import { opcoesFiltros as opcoesGestao } from "@/paginas/GestaoUnidadesEducacionais/dados/dadosEstaticos";
-
-export interface CampoDetalheServidor {
-  rotulo: string;
-  valor: string;
-}
-
-export interface SecaoDetalheServidor {
-  titulo: string;
-  descricao: string;
-  campos: CampoDetalheServidor[];
-}
+import type {
+  ChaveColunaServidor,
+  DefinicaoColunaServidor,
+  ServidorAtivo,
+} from "../type";
 
 export const MENSAGEM_FILTRO_OBRIGATORIO =
   "Preencha pelo menos um campo para buscar.";
@@ -28,36 +22,6 @@ export const MENSAGEM_SEM_RESULTADOS_DESCRICAO =
   "Experimente remover alguns filtros ou selecionar outros critérios de busca.";
 
 export const TAMANHO_PAGINA_SERVIDORES = 10;
-
-export type ChaveColunaServidor =
-  | "nome"
-  | "rf"
-  | "cpf"
-  | "cl"
-  | "vinculo"
-  | "cargoAtual"
-  | "funcao"
-  | "atividade"
-  | "classificacao"
-  | "dataConvocacao"
-  | "dataEscolha"
-  | "dataRetornoAfastamento"
-  | "grupoAtividade"
-  | "liminar"
-  | "localExercicio"
-  | "lotacao";
-
-export interface SubcolunaServidor {
-  chave: keyof ServidorAtivo;
-  titulo: string;
-}
-
-export interface DefinicaoColunaServidor {
-  chave: ChaveColunaServidor;
-  titulo: string;
-  fixa?: boolean;
-  subcolunas?: SubcolunaServidor[];
-}
 
 export const LIMITE_COLUNAS_SERVIDORES = 7;
 
@@ -109,44 +73,6 @@ export const CHAVES_COLUNAS_PADRAO: ChaveColunaServidor[] = [
   "funcao",
 ];
 
-export interface ServidorAtivo {
-  id: string;
-  nome: string;
-  rf: string;
-  cpf: string;
-  cl: string;
-  vinculo: string;
-  cargoAtual: string;
-  cargoAtualCodigo: string;
-  funcao: string;
-  atividade: string;
-  classificacaoGeral: string;
-  classificacaoPcd: string;
-  classificacaoNna: string;
-  dataConvocacao: string;
-  dataEscolha: string;
-  dataRetornoAfastamento: string;
-  grupoAtividade: string;
-  grupoAtividadesCodigo: string;
-  liminar: string;
-  liminarCodigo: string;
-  localExercicio: string;
-  lotacao: string;
-  dre: string;
-  unidadeEducacional: string;
-  tipoLaudo: string;
-  tipoVaga: string;
-  tipoLotacao: string;
-  codigoLotacao: string;
-  tipoUnidadeLotacao: string;
-  codigoExercicio: string;
-  dreExercicio: string;
-  tipoUnidadeExercicio: string;
-  dataNomeacao: string;
-  dataUltimaAtualizacao: string;
-  motivoUltimaAtualizacao: string;
-}
-
 /**
  * 30 nomes (sempre 3 palavras), com o padrão:
  * 3 Maria → 2 Pedro → 20 nomes distintos → 2 Ricardo → 3 Lúcia.
@@ -197,8 +123,10 @@ const cargosRotulo: Record<string, string> = {
 };
 
 const gruposRotulo: Record<string, string> = {
-  "grupo-a": "Grupo A",
-  "grupo-b": "Grupo B",
+  DOCENTE: "Docente",
+  APOIO_À_EQUIPE_GESTORA: "Apoio à equipe gestora",
+  APOIO_À_SECRETARIA_ESCOLAR_E_FAMÍLIAS:
+    "Apoio à secretaria escolar e famílias",
 };
 
 interface UnidadeEstatica {
@@ -265,7 +193,7 @@ function montarServidor(
   extras: Partial<ServidorAtivo> = {},
 ): ServidorAtivo {
   const cargoAtualCodigo = extras.cargoAtualCodigo ?? "pei";
-  const grupoAtividadesCodigo = extras.grupoAtividadesCodigo ?? "grupo-a";
+  const grupoAtividadesCodigo = extras.grupoAtividadesCodigo ?? "DOCENTE";
   const liminarCodigo =
     extras.liminarCodigo ?? (indice % 3 === 0 ? "sim" : "nao");
   const unidadeEducacional = extras.unidadeEducacional ?? "emef-1";
@@ -309,8 +237,9 @@ function montarServidor(
     lotacao: unidadeLotacao.nome,
     dre,
     tipoLaudo:
-      extras.tipoLaudo ?? (indice % 2 === 0 ? "readaptacao" : "restricao"),
-    tipoVaga: extras.tipoVaga ?? (indice % 2 === 0 ? "livre" : "ocupada"),
+      extras.tipoLaudo ?? (indice % 2 === 0 ? "TEMPORÁRIO" : "TRABALHO"),
+    tipoVaga:
+      extras.tipoVaga ?? (indice % 2 === 0 ? "VAGA_DEFINITIVA" : "VAGA_PRECÁRIA"),
     tipoLotacao: indice % 4 === 1 ? "Provisória" : "Definitiva",
     codigoLotacao: unidadeLotacao.codigo,
     tipoUnidadeLotacao: unidadeLotacao.tipo,
@@ -353,15 +282,15 @@ export const servidoresAtivosEstaticos: ServidorAtivo[] =
         dre: "sao-miguel",
         unidadeEducacional: "cei-1",
         cargoAtualCodigo: "adjunto",
-        grupoAtividadesCodigo: "grupo-b",
+        grupoAtividadesCodigo: "APOIO_À_EQUIPE_GESTORA",
       });
     }
     if (indice >= 27) {
       return montarServidor(indice, nome, {
         dre: "butanta",
         unidadeEducacional: "emef-1",
-        tipoLaudo: "restricao",
-        tipoVaga: "ocupada",
+        tipoLaudo: "DEFINITIVO",
+        tipoVaga: "VAGA_OCUPADA",
       });
     }
     return montarServidor(indice, nome);
@@ -382,16 +311,22 @@ export const opcoesFiltrosServidores = {
     { value: "adjunto", label: "Professor Adjunto" },
   ] satisfies OpcaoSelecao[],
   tipoLaudo: [
-    { value: "readaptacao", label: "Readaptação" },
-    { value: "restricao", label: "Restrição" },
+    { value: "TEMPORÁRIO", label: "Temporário" },
+    { value: "TRABALHO", label: "Trabalho" },
+    { value: "DEFINITIVO", label: "Definitivo" },
   ] satisfies OpcaoSelecao[],
   grupoAtividades: [
-    { value: "grupo-a", label: "Grupo A" },
-    { value: "grupo-b", label: "Grupo B" },
+    { value: "DOCENTE", label: "Docente" },
+    { value: "APOIO_À_EQUIPE_GESTORA", label: "Apoio à equipe gestora" },
+    {
+      value: "APOIO_À_SECRETARIA_ESCOLAR_E_FAMÍLIAS",
+      label: "Apoio à secretaria escolar e famílias",
+    },
   ] satisfies OpcaoSelecao[],
   tipoVaga: [
-    { value: "livre", label: "Livre" },
-    { value: "ocupada", label: "Ocupada" },
+    { value: "VAGA_DEFINITIVA", label: "Vaga definitiva" },
+    { value: "VAGA_PRECÁRIA", label: "Vaga precária" },
+    { value: "VAGA_OCUPADA", label: "Vaga ocupada" },
   ] satisfies OpcaoSelecao[],
   liminar: [
     { value: "sim", label: "Sim" },
