@@ -3,6 +3,9 @@ import {
   atualizarServidorAtivo,
   criarHistoricoAtualizacao,
   ErroCadastroDesatualizado,
+  listarServidores,
+  listarTodosServidores,
+  TAMANHO_PAGINA_LISTA_COMPLETA,
   obterHistoricoAtualizacoes,
   obterServidorAtivo,
   pesquisarServidores,
@@ -88,6 +91,177 @@ describe("pesquisarServidores", () => {
   it("permite cancelar a consulta", () => {
     httpMock.get.mockResolvedValueOnce({ data: { results: [] } });
     const { abort } = pesquisarServidores("maria");
+
+    expect(() => abort()).not.toThrow();
+  });
+});
+
+describe("listarServidores", () => {
+  beforeEach(() => {
+    httpMock.get.mockReset();
+  });
+
+  it("envia status, filtros, pagina e tamanho para o BFF", async () => {
+    httpMock.get.mockResolvedValueOnce({
+      data: {
+        count: 1,
+        next: null,
+        previous: null,
+        results: [
+          {
+            nome: "Maria Silva Santos",
+            registro_funcional: "134397",
+            cpf: "048.883.286-17",
+            cargo_atual: "PROFESSOR DE EDUCACAO INFANTIL",
+            codigo_cargo: "1001",
+          },
+        ],
+      },
+    });
+
+    const pagina = await listarServidores({
+      status: "ATIVO",
+      nome: "Maria",
+      page: 1,
+      page_size: 10,
+    }).response;
+
+    expect(httpMock.get).toHaveBeenCalledWith(
+      "/api/v1/locus/servidores/",
+      expect.objectContaining({
+        params: expect.objectContaining({
+          status: "ATIVO",
+          nome: "Maria",
+          page: 1,
+          page_size: 10,
+        }),
+      }),
+    );
+    expect(pagina.count).toBe(1);
+    expect(pagina.results[0].registro_funcional).toBe("134397");
+  });
+
+  it("busca a lista completa com page_size ampliado", async () => {
+    httpMock.get.mockResolvedValueOnce({
+      data: {
+        count: 2,
+        next: null,
+        previous: null,
+        results: [
+          {
+            nome: "Maria Silva Santos",
+            registro_funcional: "134397",
+            cpf: "048.883.286-17",
+          },
+          {
+            nome: "Maria Oliveira Costa",
+            registro_funcional: "134398",
+            cpf: "874.321.973-00",
+          },
+        ],
+      },
+    });
+
+    const servidores = await listarTodosServidores({ status: "ATIVO" })
+      .response;
+
+    expect(httpMock.get).toHaveBeenCalledTimes(1);
+    expect(httpMock.get).toHaveBeenCalledWith(
+      "/api/v1/locus/servidores/",
+      expect.objectContaining({
+        params: expect.objectContaining({
+          status: "ATIVO",
+          page: 1,
+          page_size: TAMANHO_PAGINA_LISTA_COMPLETA,
+        }),
+      }),
+    );
+    expect(servidores).toHaveLength(2);
+  });
+
+  it("percorre as paginas seguintes ao listar todos os servidores", async () => {
+    httpMock.get
+      .mockResolvedValueOnce({
+        data: {
+          count: 2,
+          next: "/api/v1/locus/servidores/?page=2",
+          results: [
+            {
+              nome: "Maria Silva Santos",
+              registro_funcional: "134397",
+              cpf: "048.883.286-17",
+            },
+          ],
+        },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          count: 2,
+          next: null,
+          results: [
+            {
+              nome: "Maria Oliveira Costa",
+              registro_funcional: "134398",
+              cpf: "874.321.973-00",
+            },
+          ],
+        },
+      });
+
+    const servidores = await listarTodosServidores({ status: "ATIVO" })
+      .response;
+
+    expect(httpMock.get).toHaveBeenCalledTimes(2);
+    expect(servidores.map((item) => item.registro_funcional)).toEqual([
+      "134397",
+      "134398",
+    ]);
+  });
+
+  it("percorre as paginas seguintes quando o BFF envia links.next", async () => {
+    httpMock.get
+      .mockResolvedValueOnce({
+        data: {
+          count: 2,
+          links: { next: "http://localhost/api/v1/servidores/?page=2" },
+          results: [
+            {
+              nome: "Maria Silva Santos",
+              registro_funcional: "134397",
+              cpf: "048.883.286-17",
+            },
+          ],
+        },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          count: 2,
+          links: { next: null },
+          results: [
+            {
+              nome: "Maria Oliveira Costa",
+              registro_funcional: "134398",
+              cpf: "874.321.973-00",
+            },
+          ],
+        },
+      });
+
+    const servidores = await listarTodosServidores({ status: "ATIVO" })
+      .response;
+
+    expect(httpMock.get).toHaveBeenCalledTimes(2);
+    expect(servidores.map((item) => item.registro_funcional)).toEqual([
+      "134397",
+      "134398",
+    ]);
+  });
+
+  it("permite cancelar a listagem completa", () => {
+    httpMock.get.mockResolvedValueOnce({
+      data: { count: 0, next: null, previous: null, results: [] },
+    });
+    const { abort } = listarTodosServidores({ status: "ATIVO" });
 
     expect(() => abort()).not.toThrow();
   });

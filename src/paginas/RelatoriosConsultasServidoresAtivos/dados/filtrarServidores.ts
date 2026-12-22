@@ -1,6 +1,5 @@
 import type { Dayjs } from "dayjs";
-import type { FiltrosServidores } from "../componentes/CardFormFiltrosServidores";
-import type { ServidorAtivo } from "./dadosEstaticos";
+import type { FiltrosServidores, ServidorAtivo } from "../type";
 
 function normalizar(texto: string): string {
   return texto

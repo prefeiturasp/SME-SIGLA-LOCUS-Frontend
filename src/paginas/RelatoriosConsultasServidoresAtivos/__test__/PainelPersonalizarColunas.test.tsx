@@ -6,8 +6,8 @@ import {
   CHAVES_COLUNAS_PADRAO,
   COLUNAS_TABELA_SERVIDORES,
   LIMITE_COLUNAS_SERVIDORES,
-  type ChaveColunaServidor,
 } from "../dados/dadosEstaticos";
+import type { ChaveColunaServidor } from "../type";
 
 const MENSAGEM_LIMITE = `Os ${LIMITE_COLUNAS_SERVIDORES} itens padrão já estão selecionados. Para personalizar as colunas, desmarque os itens que deseja remover e selecione outros de sua preferência.`;
 
@@ -51,7 +51,9 @@ describe("PainelPersonalizarColunas", () => {
     renderizarPainel();
 
     const painel = screen.getByRole("dialog");
-    expect(within(painel).getByText("Personalizar colunas")).toBeInTheDocument();
+    expect(
+      within(painel).getByText("Personalizar colunas"),
+    ).toBeInTheDocument();
     expect(
       within(painel).getByText(
         `Selecione até ${LIMITE_COLUNAS_SERVIDORES} informações`,

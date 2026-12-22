@@ -1,19 +1,27 @@
 import {
   opcoesFiltrosServidores,
   SEM_RETORNO_AFASTAMENTO,
-  type SecaoDetalheServidor,
-  type ServidorAtivo,
 } from "./dadosEstaticos";
+import type { SecaoDetalheServidor, ServidorAtivo } from "../type";
+import { TRACO_QUANDO_VAZIO, valorParaTela } from "./mapearServidorRelatorio";
 
 function rotuloOpcao(
   opcoes: readonly { value: string; label: string }[],
   valor: string,
 ): string {
+  if (!valor || valor === TRACO_QUANDO_VAZIO) return TRACO_QUANDO_VAZIO;
   return opcoes.find((opcao) => opcao.value === valor)?.label ?? valor;
+}
+
+function retornoAfastamentoParaTela(valor: string): string {
+  if (!valor || valor === TRACO_QUANDO_VAZIO) return TRACO_QUANDO_VAZIO;
+  if (valor === SEM_RETORNO_AFASTAMENTO) return "Sem afastamento registrado";
+  return valor;
 }
 
 export function montarDetalhesServidor(
   servidor: ServidorAtivo,
+  rotuloCargo = "Cargo atual",
 ): SecaoDetalheServidor[] {
   const dre = rotuloOpcao(opcoesFiltrosServidores.dre, servidor.dre);
   const dreExercicio = rotuloOpcao(
@@ -27,9 +35,9 @@ export function montarDetalhesServidor(
       descricao:
         "Informações que permitem identificar a pessoa e localizar seu registro.",
       campos: [
-        { rotulo: "Nome completo", valor: servidor.nome },
-        { rotulo: "R.F", valor: servidor.rf },
-        { rotulo: "CPF", valor: servidor.cpf },
+        { rotulo: "Nome completo", valor: valorParaTela(servidor.nome) },
+        { rotulo: "R.F", valor: valorParaTela(servidor.rf) },
+        { rotulo: "CPF", valor: valorParaTela(servidor.cpf) },
       ],
     },
     {
@@ -37,10 +45,10 @@ export function montarDetalhesServidor(
       descricao:
         "Informações sobre o vínculo administrativo do servidor e seu cargo.",
       campos: [
-        { rotulo: "Vínculo", valor: servidor.vinculo },
-        { rotulo: "CL", valor: servidor.cl },
-        { rotulo: "Cargo atual", valor: servidor.cargoAtual },
-        { rotulo: "Função", valor: servidor.funcao },
+        { rotulo: "Vínculo", valor: valorParaTela(servidor.vinculo) },
+        { rotulo: "CL", valor: valorParaTela(servidor.cl) },
+        { rotulo: rotuloCargo, valor: valorParaTela(servidor.cargoAtual) },
+        { rotulo: "Função", valor: valorParaTela(servidor.funcao) },
       ],
     },
     {
@@ -48,11 +56,17 @@ export function montarDetalhesServidor(
       descricao:
         "Permite identificar a unidade à qual o servidor está vinculado.",
       campos: [
-        { rotulo: "Código", valor: servidor.codigoLotacao },
-        { rotulo: "Tipo de lotação", valor: servidor.tipoLotacao },
+        { rotulo: "Código", valor: valorParaTela(servidor.codigoLotacao) },
+        {
+          rotulo: "Tipo de lotação",
+          valor: valorParaTela(servidor.tipoLotacao),
+        },
         { rotulo: "DRE", valor: dre },
-        { rotulo: "UE", valor: servidor.lotacao },
-        { rotulo: "Tipo da unidade", valor: servidor.tipoUnidadeLotacao },
+        { rotulo: "UE", valor: valorParaTela(servidor.lotacao) },
+        {
+          rotulo: "Tipo da unidade",
+          valor: valorParaTela(servidor.tipoUnidadeLotacao),
+        },
       ],
     },
     {
@@ -60,10 +74,13 @@ export function montarDetalhesServidor(
       descricao:
         "Permite identificar a unidade onde o servidor exerce suas atividades.",
       campos: [
-        { rotulo: "Código", valor: servidor.codigoExercicio },
+        { rotulo: "Código", valor: valorParaTela(servidor.codigoExercicio) },
         { rotulo: "DRE", valor: dreExercicio },
-        { rotulo: "UE", valor: servidor.localExercicio },
-        { rotulo: "Tipo da unidade", valor: servidor.tipoUnidadeExercicio },
+        { rotulo: "UE", valor: valorParaTela(servidor.localExercicio) },
+        {
+          rotulo: "Tipo da unidade",
+          valor: valorParaTela(servidor.tipoUnidadeExercicio),
+        },
       ],
     },
     {
@@ -71,8 +88,11 @@ export function montarDetalhesServidor(
       descricao:
         "Informações que caracterizam a atividade desempenhada pelo servidor.",
       campos: [
-        { rotulo: "Grupo de atividade", valor: servidor.grupoAtividade },
-        { rotulo: "Atividade", valor: servidor.atividade },
+        {
+          rotulo: "Grupo de atividade",
+          valor: valorParaTela(servidor.grupoAtividade),
+        },
+        { rotulo: "Atividade", valor: valorParaTela(servidor.atividade) },
       ],
     },
     {
@@ -80,9 +100,18 @@ export function montarDetalhesServidor(
       descricao:
         "Informações complementares que podem influenciar a situação funcional do servidor.",
       campos: [
-        { rotulo: "Classificação geral", valor: servidor.classificacaoGeral },
-        { rotulo: "Classificação PCD", valor: servidor.classificacaoPcd },
-        { rotulo: "Classificação NNA", valor: servidor.classificacaoNna },
+        {
+          rotulo: "Classificação geral",
+          valor: valorParaTela(servidor.classificacaoGeral),
+        },
+        {
+          rotulo: "Classificação PCD",
+          valor: valorParaTela(servidor.classificacaoPcd),
+        },
+        {
+          rotulo: "Classificação NNA",
+          valor: valorParaTela(servidor.classificacaoNna),
+        },
         {
           rotulo: "Tipo de vaga",
           valor: rotuloOpcao(
@@ -90,7 +119,7 @@ export function montarDetalhesServidor(
             servidor.tipoVaga,
           ),
         },
-        { rotulo: "Liminar", valor: servidor.liminar },
+        { rotulo: "Liminar", valor: valorParaTela(servidor.liminar) },
         {
           rotulo: "Tipo de laudo",
           valor: rotuloOpcao(
@@ -104,9 +133,18 @@ export function montarDetalhesServidor(
       titulo: "Ingresso e movimentação funcional",
       descricao: "Informações sobre as etapas de ingresso do servidor.",
       campos: [
-        { rotulo: "Data da convocação", valor: servidor.dataConvocacao },
-        { rotulo: "Data da escolha", valor: servidor.dataEscolha },
-        { rotulo: "Data da nomeação", valor: servidor.dataNomeacao },
+        {
+          rotulo: "Data da convocação",
+          valor: valorParaTela(servidor.dataConvocacao),
+        },
+        {
+          rotulo: "Data da escolha",
+          valor: valorParaTela(servidor.dataEscolha),
+        },
+        {
+          rotulo: "Data da nomeação",
+          valor: valorParaTela(servidor.dataNomeacao),
+        },
       ],
     },
     {
@@ -116,18 +154,15 @@ export function montarDetalhesServidor(
       campos: [
         {
           rotulo: "Retorno do afastamento",
-          valor:
-            servidor.dataRetornoAfastamento === SEM_RETORNO_AFASTAMENTO
-              ? "Sem afastamento registrado"
-              : servidor.dataRetornoAfastamento,
+          valor: retornoAfastamentoParaTela(servidor.dataRetornoAfastamento),
         },
         {
           rotulo: "Data da última atualização",
-          valor: servidor.dataUltimaAtualizacao,
+          valor: valorParaTela(servidor.dataUltimaAtualizacao),
         },
         {
           rotulo: "Motivo da última atualização",
-          valor: servidor.motivoUltimaAtualizacao,
+          valor: valorParaTela(servidor.motivoUltimaAtualizacao),
         },
       ],
     },

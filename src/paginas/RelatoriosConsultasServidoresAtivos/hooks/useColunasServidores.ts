@@ -3,22 +3,12 @@ import {
   CHAVES_COLUNAS_PADRAO,
   COLUNAS_TABELA_SERVIDORES,
   LIMITE_COLUNAS_SERVIDORES,
-  type ChaveColunaServidor,
-  type DefinicaoColunaServidor,
 } from "../dados/dadosEstaticos";
-
-export interface EstadoColunasServidores {
-  colunas: DefinicaoColunaServidor[];
-  colunasVisiveis: DefinicaoColunaServidor[];
-  selecao: ChaveColunaServidor[];
-  limite: number;
-  alertaLimite: boolean;
-  painelAberto: boolean;
-  abrirPainel: () => void;
-  fecharPainel: () => void;
-  alternarColuna: (chave: ChaveColunaServidor, marcada: boolean) => void;
-  salvar: () => void;
-}
+import type {
+  ChaveColunaServidor,
+  DefinicaoColunaServidor,
+  EstadoColunasServidores,
+} from "../type";
 
 export function useColunasServidores(
   colunasDefinicao: readonly DefinicaoColunaServidor[] = COLUNAS_TABELA_SERVIDORES,

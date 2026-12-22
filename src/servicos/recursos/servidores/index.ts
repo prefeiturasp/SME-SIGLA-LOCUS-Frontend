@@ -8,6 +8,7 @@ import {
 } from "../unidadesEducacionais/tipos";
 import {
   ErroCadastroDesatualizado,
+  listaPaginadaRelatorioSchema,
   historicoAtualizacaoSchema,
   listaHistoricoAtualizacoesSchema,
   listaPaginadaServidoresSchema,
@@ -16,6 +17,8 @@ import {
   ServidorNaoEncontradoError,
   servidorAtivoSchema,
   type CamposParciaisServidorAtivo,
+  type ConsultaServidores,
+  type PaginaServidores,
   type HistoricoAtualizacao,
   type PayloadHistoricoAtualizacao,
   type ServidorAtivo,
@@ -37,6 +40,7 @@ export const URL = {
 };
 
 export const LIMITE_SUGESTOES = 50;
+export const TAMANHO_PAGINA_LISTA_COMPLETA = 500;
 
 function statusDaBusca(tipoBusca: TipoBuscaServidores): "ATIVO" | "VACANCIADO" {
   return tipoBusca === "vacanciados" ? "VACANCIADO" : "ATIVO";
@@ -78,6 +82,97 @@ export const pesquisarServidores = (
         pagina.results.map(montarResumoDoServidor),
       );
     });
+
+  return { response, abort: () => controlador.abort() };
+};
+
+function paramsDaConsulta(consulta: ConsultaServidores): ConsultaServidores {
+  const params: ConsultaServidores = { status: consulta.status };
+
+  if (consulta.nome) params.nome = consulta.nome;
+  if (consulta.registro_funcional) {
+    params.registro_funcional = consulta.registro_funcional;
+  }
+  if (consulta.cpf) params.cpf = consulta.cpf;
+  if (consulta.lotacao_dre) params.lotacao_dre = consulta.lotacao_dre;
+  if (consulta.lotacao_codigo_eol) {
+    params.lotacao_codigo_eol = consulta.lotacao_codigo_eol;
+  }
+  if (consulta.codigo_cargo) params.codigo_cargo = consulta.codigo_cargo;
+  if (consulta.readaptacao_tipo_laudo) {
+    params.readaptacao_tipo_laudo = consulta.readaptacao_tipo_laudo;
+  }
+  if (consulta.readaptacao_atividade) {
+    params.readaptacao_atividade = consulta.readaptacao_atividade;
+  }
+  if (consulta.tipo_vaga_ocupada) {
+    params.tipo_vaga_ocupada = consulta.tipo_vaga_ocupada;
+  }
+  if (consulta.liminar !== undefined) params.liminar = consulta.liminar;
+  if (consulta.page) params.page = consulta.page;
+  if (consulta.page_size) params.page_size = consulta.page_size;
+
+  return params;
+}
+
+export const listarServidores = (
+  consulta: ConsultaServidores,
+  axiosRequestConfig?: AxiosRequestConfig,
+) => {
+  const controlador = new AbortController();
+
+  const response: Promise<PaginaServidores> = http
+    .get(URL.servidores(), {
+      ...axiosRequestConfig,
+      signal: axiosRequestConfig?.signal ?? controlador.signal,
+      params: {
+        ...paramsDaConsulta(consulta),
+        ...axiosRequestConfig?.params,
+      },
+    })
+    .then((resposta) => {
+      const pagina = listaPaginadaRelatorioSchema.parse(resposta.data);
+      return {
+        count: pagina.count ?? pagina.results.length,
+        next: pagina.next ?? pagina.links?.next ?? null,
+        previous: pagina.previous ?? pagina.links?.previous ?? null,
+        results: pagina.results,
+      };
+    });
+
+  return { response, abort: () => controlador.abort() };
+};
+
+export const listarTodosServidores = (
+  consulta: Omit<ConsultaServidores, "page" | "page_size">,
+  axiosRequestConfig?: AxiosRequestConfig,
+) => {
+  const controlador = new AbortController();
+  const signal = axiosRequestConfig?.signal ?? controlador.signal;
+
+  const response: Promise<ServidorAtivo[]> = (async () => {
+    const servidores: ServidorAtivo[] = [];
+    let pagina = 1;
+    let continuar = true;
+
+    while (continuar) {
+      const paginaAtual = await listarServidores(
+        {
+          ...consulta,
+          page: pagina,
+          page_size: TAMANHO_PAGINA_LISTA_COMPLETA,
+        },
+        { ...axiosRequestConfig, signal },
+      ).response;
+      servidores.push(...paginaAtual.results);
+      continuar =
+        paginaAtual.results.length > 0 &&
+        (Boolean(paginaAtual.next) || servidores.length < paginaAtual.count);
+      pagina += 1;
+    }
+
+    return servidores;
+  })();
 
   return { response, abort: () => controlador.abort() };
 };

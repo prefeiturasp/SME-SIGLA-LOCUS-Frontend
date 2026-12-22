@@ -39,8 +39,9 @@ describe("useColunasServidores", () => {
 
     expect(result.current.colunas).toBe(colunasCustomizadas);
     expect(
-      result.current.colunasVisiveis.find((coluna) => coluna.chave === "cargoAtual")
-        ?.titulo,
+      result.current.colunasVisiveis.find(
+        (coluna) => coluna.chave === "cargoAtual",
+      )?.titulo,
     ).toBe("Último cargo");
   });
 
@@ -109,9 +110,7 @@ describe("useColunasServidores", () => {
     act(() => result.current.alternarColuna("cpf", false));
     act(() => result.current.alternarColuna("rf", true));
 
-    expect(result.current.selecao).toHaveLength(
-      LIMITE_COLUNAS_SERVIDORES - 1,
-    );
+    expect(result.current.selecao).toHaveLength(LIMITE_COLUNAS_SERVIDORES - 1);
     expect(result.current.alertaLimite).toBe(false);
   });
 

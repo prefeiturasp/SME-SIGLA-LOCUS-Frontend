@@ -1,15 +1,16 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 import TuneIcon from "@mui/icons-material/Tune";
 import { Button, Card, Flex, Table, Tooltip } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { CabecalhoSecao } from "@/componentes/CabecalhoSecao";
 import { criarPaginacaoPadrao } from "@/estilos";
-import {
-  TAMANHO_PAGINA_SERVIDORES,
-  type DefinicaoColunaServidor,
-  type ServidorAtivo,
-} from "../dados/dadosEstaticos";
+import { TAMANHO_PAGINA_SERVIDORES } from "../dados/dadosEstaticos";
+import type {
+  CardTabelaServidoresProps,
+  DefinicaoColunaServidor,
+  ServidorAtivo,
+} from "../type";
 import { TabelaServidores } from "../Estilos";
 
 const LARGURA_SUBCOLUNA = 80;
@@ -39,28 +40,19 @@ function criarColuna(
   };
 }
 
-export interface CardTabelaServidoresProps {
-  servidores: ServidorAtivo[];
-  total: number;
-  colunasVisiveis: DefinicaoColunaServidor[];
-  aoPersonalizarColunas: () => void;
-  aoVerDetalhes: (servidor: ServidorAtivo) => void;
-  exportando?: boolean;
-  aoExportar?: () => void;
-}
-
 export function CardTabelaServidores({
   servidores,
   total,
+  paginaAtual = 1,
+  tamanhoPagina = TAMANHO_PAGINA_SERVIDORES,
+  carregando = false,
   colunasVisiveis,
   aoPersonalizarColunas,
   aoVerDetalhes,
+  aoMudarPagina,
   exportando = false,
   aoExportar,
 }: CardTabelaServidoresProps) {
-  const [paginaAtual, setPaginaAtual] = useState(1);
-  const [tamanhoPagina, setTamanhoPagina] = useState(TAMANHO_PAGINA_SERVIDORES);
-
   const colunasTabela = useMemo<ColumnsType<ServidorAtivo>>(() => {
     return [
       ...colunasVisiveis.map(criarColuna),
@@ -110,6 +102,7 @@ export function CardTabelaServidores({
           rowKey="id"
           columns={colunasTabela}
           dataSource={servidores}
+          loading={carregando}
           scroll={{ x: true }}
           rowClassName={(_, indice) => (indice % 2 === 1 ? "linhaPar" : "")}
           pagination={{
@@ -120,8 +113,7 @@ export function CardTabelaServidores({
               showSizeChanger: true,
             }),
             onChange: (pagina, pageSize) => {
-              setPaginaAtual(pagina);
-              setTamanhoPagina(pageSize ?? TAMANHO_PAGINA_SERVIDORES);
+              aoMudarPagina?.(pagina, pageSize ?? TAMANHO_PAGINA_SERVIDORES);
             },
           }}
         />

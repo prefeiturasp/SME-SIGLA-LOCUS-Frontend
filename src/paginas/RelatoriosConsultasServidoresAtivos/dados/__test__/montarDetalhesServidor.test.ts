@@ -33,8 +33,8 @@ describe("montarDetalhesServidor", () => {
       "Tipo da unidade": "EMEF",
     });
     expect(campos(0, "Classificação e condições do vínculo")).toMatchObject({
-      "Tipo de vaga": "Livre",
-      "Tipo de laudo": "Readaptação",
+      "Tipo de vaga": "Vaga definitiva",
+      "Tipo de laudo": "Temporário",
     });
   });
 
@@ -60,6 +60,26 @@ describe("montarDetalhesServidor", () => {
       "Retorno do afastamento": "Sem afastamento registrado",
       "Motivo da última atualização": "Alteração de jornada de trabalho",
     });
+  });
+
+  it("exibe traco quando o campo do servidor esta vazio", () => {
+    const servidor = {
+      ...servidoresAtivosEstaticos[0],
+      cl: "",
+      funcao: "",
+    };
+
+    const detalhes = montarDetalhesServidor(servidor);
+    const vinculo = detalhes.find(
+      (item) => item.titulo === "Vínculo funcional",
+    );
+
+    expect(vinculo?.campos).toEqual(
+      expect.arrayContaining([
+        { rotulo: "CL", valor: "-" },
+        { rotulo: "Função", valor: "-" },
+      ]),
+    );
   });
 
   it("gera detalhes diferentes para servidores diferentes", () => {
