@@ -32,6 +32,7 @@ export const servidorRelatorioAtivo: ServidorAtivo = {
   data_convocacao: "2023-02-14",
   data_escolha: "2023-03-14",
   data_nomeacao: "2023-04-14",
+  data_encerramento_vinculo: null,
   liminar: true,
   remocao: false,
   atualizado_em: "2026-12-18T16:58:05.266445-03:00",
@@ -58,6 +59,7 @@ export const servidorRelatorioVacanciado: ServidorAtivo = {
   nome: "Ana Paula Vacancia",
   registro_funcional: "134404",
   cpf: "127.704.924-62",
+  data_encerramento_vinculo: "2025-06-15",
 };
 
 function corresponde(

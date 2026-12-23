@@ -55,6 +55,7 @@ export const servidorAtivoSchema = z.object({
   data_convocacao: dataOpcional,
   data_escolha: dataOpcional,
   data_nomeacao: dataOpcional,
+  data_encerramento_vinculo: dataOpcional,
   liminar: z.boolean().optional().default(false),
   remocao: z.boolean().optional().default(false),
   criado_em: z.string().optional(),

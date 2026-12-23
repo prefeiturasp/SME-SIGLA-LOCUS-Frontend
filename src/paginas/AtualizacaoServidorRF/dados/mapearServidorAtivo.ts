@@ -44,13 +44,13 @@ export interface FormServidorAtivo {
   classificacaoNna: string;
   classificacaoPcd: string;
   dataConvocacao: Dayjs | null;
-  dataEscolhaConcurso: Dayjs | null;
+  dataEscolha: Dayjs | null;
   dataNomeacao: Dayjs | null;
   liminar: boolean;
   remocao: boolean;
   tipoLaudo: string;
   atividadeReadaptacao: string;
-  dataEscolhaEncerramento: Dayjs | null;
+  dataEncerramentoVinculo: Dayjs | null;
 }
 
 export function converterServidorAtivoEmForm(
@@ -95,13 +95,13 @@ export function converterServidorAtivoEmForm(
     classificacaoNna: dados.classificacao_nna,
     classificacaoPcd: dados.classificacao_pcd,
     dataConvocacao: lerDataDoCadastro(dados.data_convocacao),
-    dataEscolhaConcurso: lerDataDoCadastro(dados.data_escolha),
+    dataEscolha: lerDataDoCadastro(dados.data_escolha),
     dataNomeacao: lerDataDoCadastro(dados.data_nomeacao),
     liminar: dados.liminar,
     remocao: dados.remocao,
     tipoLaudo: dados.readaptacao_tipo_laudo,
     atividadeReadaptacao: dados.readaptacao_atividade,
-    dataEscolhaEncerramento: lerDataDoCadastro(dados.data_escolha),
+    dataEncerramentoVinculo: lerDataDoCadastro(dados.data_encerramento_vinculo),
   };
 }
 
@@ -120,8 +120,9 @@ export function prepararCamposEditaveisParaEnvio(
     readaptacao_tipo_laudo: form.tipoLaudo,
     readaptacao_atividade: form.atividadeReadaptacao,
     data_convocacao: dataParaEnvio(form.dataConvocacao),
-    data_escolha: dataParaEnvio(form.dataEscolhaConcurso),
+    data_escolha: dataParaEnvio(form.dataEscolha),
     data_nomeacao: dataParaEnvio(form.dataNomeacao),
+    data_encerramento_vinculo: dataParaEnvio(form.dataEncerramentoVinculo),
   };
 }
 

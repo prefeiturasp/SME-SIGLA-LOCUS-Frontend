@@ -36,6 +36,7 @@ const SERVIDOR: ServidorAtivo = {
   data_convocacao: "2023-02-14",
   data_escolha: "2023-03-14",
   data_nomeacao: "2023-04-14",
+  data_encerramento_vinculo: "2023-12-01",
   liminar: false,
   remocao: false,
 };
@@ -45,31 +46,30 @@ describe("mapearServidorAtivo", () => {
     const form = converterServidorAtivoEmForm(SERVIDOR);
 
     expect(form.dataConvocacao?.format("YYYY-MM-DD")).toBe("2023-02-14");
-    expect(form.dataEscolhaConcurso?.format("YYYY-MM-DD")).toBe(
-      "2023-03-14",
-    );
+    expect(form.dataEscolha?.format("YYYY-MM-DD")).toBe("2023-03-14");
     expect(form.dataNomeacao?.format("YYYY-MM-DD")).toBe("2023-04-14");
-    expect(form.dataEscolhaEncerramento?.format("YYYY-MM-DD")).toBe(
-      "2023-03-14",
+    expect(form.dataEncerramentoVinculo?.format("YYYY-MM-DD")).toBe(
+      "2023-12-01",
     );
   });
 
-  it("envia as tres datas de concurso no payload editavel", () => {
+  it("envia as datas de concurso e de encerramento no payload editavel", () => {
     const form = converterServidorAtivoEmForm(SERVIDOR);
     const payload = prepararCamposEditaveisParaEnvio(form);
 
     expect(payload.data_convocacao).toBe("2023-02-14");
     expect(payload.data_escolha).toBe("2023-03-14");
     expect(payload.data_nomeacao).toBe("2023-04-14");
+    expect(payload.data_encerramento_vinculo).toBe("2023-12-01");
   });
 
-  it("inclui no PATCH so as datas de concurso que mudaram", () => {
+  it("inclui no PATCH so as datas que mudaram", () => {
     const form = converterServidorAtivoEmForm(SERVIDOR);
     const originais = prepararCamposEditaveisParaEnvio(form);
 
     form.dataConvocacao = dayjs("2023-05-01");
     form.dataNomeacao = dayjs("2023-06-01");
-    form.dataEscolhaEncerramento = dayjs("2023-12-31");
+    form.dataEncerramentoVinculo = dayjs("2023-12-31");
 
     const alterados = apenasCamposAlterados(
       originais,
@@ -79,17 +79,19 @@ describe("mapearServidorAtivo", () => {
     expect(alterados).toEqual({
       data_convocacao: "2023-05-01",
       data_nomeacao: "2023-06-01",
+      data_encerramento_vinculo: "2023-12-31",
     });
     expect(alterados).not.toHaveProperty("data_escolha");
   });
 
-  it("usa dataEscolhaConcurso como fonte de data_escolha no envio", () => {
+  it("usa dataEscolha como fonte de data_escolha no envio", () => {
     const form = converterServidorAtivoEmForm(SERVIDOR);
-    form.dataEscolhaConcurso = dayjs("2023-07-15");
-    form.dataEscolhaEncerramento = dayjs("2023-01-01");
+    form.dataEscolha = dayjs("2023-07-15");
+    form.dataEncerramentoVinculo = dayjs("2023-01-01");
 
     const payload = prepararCamposEditaveisParaEnvio(form);
 
     expect(payload.data_escolha).toBe("2023-07-15");
+    expect(payload.data_encerramento_vinculo).toBe("2023-01-01");
   });
 });
