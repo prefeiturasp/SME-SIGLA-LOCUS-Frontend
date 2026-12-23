@@ -14,7 +14,7 @@ export function CardEncerramento() {
   return (
     <>
       <Controller
-        name="dataEscolhaEncerramento"
+        name="dataEncerramentoVinculo"
         control={control}
         render={({ field, fieldState }) => (
           <Form.Item

@@ -31,7 +31,7 @@ const DATAS_INGRESSO = [
     id: "data-convocacao",
   },
   {
-    nome: "dataEscolhaConcurso",
+    nome: "dataEscolha",
     rotulo: "Data da escolha",
     id: "data-escolha-concurso",
   },

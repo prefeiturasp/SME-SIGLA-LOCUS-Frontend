@@ -64,6 +64,7 @@ const SERVIDOR_API = {
   data_convocacao: "2021-02-12",
   data_escolha: "2021-02-22",
   data_nomeacao: "2021-03-08",
+  data_encerramento_vinculo: null,
   liminar: false,
   remocao: false,
 };
@@ -270,9 +271,9 @@ describe("AtualizacaoServidorRF", () => {
     expect(within(readaptacao).getAllByText("Selecione")).toHaveLength(2);
 
     const encerramento = await abrir(/Encerramento do vínculo/);
-    expect(within(encerramento).getByLabelText("Data da escolha")).toHaveValue(
-      "22/02/2021",
-    );
+    expect(
+      within(encerramento).getByLabelText("Data da escolha"),
+    ).toHaveAttribute("placeholder", "00/00/0000");
     expect(
       within(encerramento).getByText(
         "Ao informar a data, esta pessoa aparecerá somente em Vacância.",

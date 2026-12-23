@@ -54,6 +54,7 @@ const SERVIDOR_API = {
   data_convocacao: "2021-02-12",
   data_escolha: "2021-02-22",
   data_nomeacao: "2021-03-08",
+  data_encerramento_vinculo: "2021-04-01",
   liminar: false,
   remocao: false,
 };

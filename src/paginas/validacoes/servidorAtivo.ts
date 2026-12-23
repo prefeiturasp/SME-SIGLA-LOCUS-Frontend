@@ -79,13 +79,13 @@ export const formServidorAtivoSchema = z.object({
   classificacaoNna: z.string(),
   classificacaoPcd: z.string(),
   dataConvocacao: dataOpcional,
-  dataEscolhaConcurso: dataOpcional,
+  dataEscolha: dataOpcional,
   dataNomeacao: dataOpcional,
   liminar: z.boolean(),
   remocao: z.boolean(),
   tipoLaudo: escolhaPermitida(opcoesTipoLaudo, false),
   atividadeReadaptacao: escolhaPermitida(opcoesAtividadeReadaptacao, false),
-  dataEscolhaEncerramento: dataOpcional,
+  dataEncerramentoVinculo: dataOpcional,
 });
 
 export const CAMPOS_API_PARA_FORM = {
@@ -100,6 +100,7 @@ export const CAMPOS_API_PARA_FORM = {
   readaptacao_tipo_laudo: "tipoLaudo",
   readaptacao_atividade: "atividadeReadaptacao",
   data_convocacao: "dataConvocacao",
-  data_escolha: "dataEscolhaConcurso",
+  data_escolha: "dataEscolha",
   data_nomeacao: "dataNomeacao",
+  data_encerramento_vinculo: "dataEncerramentoVinculo",
 } as const;

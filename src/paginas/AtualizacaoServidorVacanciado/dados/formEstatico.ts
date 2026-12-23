@@ -44,12 +44,12 @@ export function montarFormVacancia(rf: string): FormServidorAtivo {
     classificacaoNna: "",
     classificacaoPcd: "",
     dataConvocacao: dayjs("2021-02-12"),
-    dataEscolhaConcurso: dayjs("2021-02-22"),
+    dataEscolha: dayjs("2021-02-22"),
     dataNomeacao: dayjs("2021-03-08"),
     liminar: false,
     remocao: false,
     tipoLaudo: "",
     atividadeReadaptacao: "",
-    dataEscolhaEncerramento: dayjs("2021-02-22"),
+    dataEncerramentoVinculo: dayjs("2021-02-22"),
   };
 }
