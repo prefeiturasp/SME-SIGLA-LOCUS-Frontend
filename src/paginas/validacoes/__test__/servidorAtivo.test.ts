@@ -37,7 +37,7 @@ describe("formServidorAtivoSchema", () => {
     );
   });
 
-  it("aceita readaptação vazia e rejeita valor fora da lista", () => {
+  it("aceita readaptação vazia", () => {
     expect(
       formServidorAtivoSchema.safeParse({
         ...formValido,
@@ -46,14 +46,6 @@ describe("formServidorAtivoSchema", () => {
         atividadeReadaptacao: "",
       }).success,
     ).toBe(true);
-
-    expect(
-      formServidorAtivoSchema.safeParse({
-        ...formValido,
-        situacaoCargoBase: "ATIVO",
-        tipoLaudo: "INVALIDO",
-      }).success,
-    ).toBe(false);
   });
 
   it("rejeita data inválida", () => {

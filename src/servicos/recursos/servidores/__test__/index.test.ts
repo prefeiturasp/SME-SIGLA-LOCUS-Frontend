@@ -1,4 +1,5 @@
 import { http } from "@/servicos/http";
+import { OPCOES_SERVIDOR } from "@/testes/mockOpcoesServidor";
 import {
   atualizarServidorAtivo,
   criarHistoricoAtualizacao,
@@ -7,6 +8,7 @@ import {
   listarTodosServidores,
   TAMANHO_PAGINA_LISTA_COMPLETA,
   obterHistoricoAtualizacoes,
+  obterOpcoesServidor,
   obterServidorAtivo,
   pesquisarServidores,
   reativarServidor,
@@ -313,6 +315,17 @@ describe("obterServidorAtivo", () => {
     expect(servidor.classificacao_geral).toBe("142");
     expect(servidor.classificacao_nna).toBe("");
     expect(servidor.classificacao_pcd).toBe("3");
+  });
+});
+
+describe("obterOpcoesServidor", () => {
+  it("busca as opcoes dos campos de selecao", async () => {
+    httpMock.get.mockResolvedValueOnce({ data: OPCOES_SERVIDOR });
+
+    await expect(obterOpcoesServidor()).resolves.toEqual(OPCOES_SERVIDOR);
+    expect(httpMock.get).toHaveBeenCalledWith(
+      "/api/v1/locus/servidores/opcoes/",
+    );
   });
 });
 
