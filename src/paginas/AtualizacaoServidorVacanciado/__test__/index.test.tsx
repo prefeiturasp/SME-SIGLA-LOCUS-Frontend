@@ -1,18 +1,26 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Outlet, Route, Routes, useLocation } from "react-router-dom";
-import { BuscaServidorVacanciado } from "@/paginas/BuscaServidorVacanciado";
+import { BuscaServidorRF } from "@/paginas/BuscaServidorRF";
 import { CAMINHOS, caminhoAtualizacaoVacanciaServidor } from "@/rotas/caminhos";
-import { obterServidorAtivo } from "@/servicos/recursos/servidores";
+import {
+  obterServidorAtivo,
+  reativarServidor,
+} from "@/servicos/recursos/servidores";
 import { ComProvedores } from "@/testes/renderizarComTema";
 import { AtualizacaoServidorVacanciado } from "../index";
 
 jest.mock("@/servicos/recursos/servidores", () => {
   const real = jest.requireActual("@/servicos/recursos/servidores");
-  return { ...real, obterServidorAtivo: jest.fn() };
+  return {
+    ...real,
+    obterServidorAtivo: jest.fn(),
+    reativarServidor: jest.fn(),
+  };
 });
 
 const obterMock = jest.mocked(obterServidorAtivo);
+const reativarMock = jest.mocked(reativarServidor);
 
 const SERVIDOR_API = {
   nome: "Gabriel Nascimento Arantes",
@@ -73,8 +81,8 @@ function renderNaFicha(rf = RF_GABRIEL) {
             element={<AtualizacaoServidorVacanciado />}
           />
           <Route
-            path={CAMINHOS.cadastroAtualizacaoVacancia}
-            element={<BuscaServidorVacanciado />}
+            path={CAMINHOS.cadastroAtualizacaoRF}
+            element={<BuscaServidorRF />}
           />
         </Route>
       </Routes>
@@ -105,9 +113,26 @@ describe("AtualizacaoServidorVacanciado", () => {
       response: Promise.resolve(SERVIDOR_API),
       abort: jest.fn(),
     });
+    reativarMock.mockReturnValue({
+      response: Promise.resolve(SERVIDOR_API),
+      abort: jest.fn(),
+    });
   });
 
-  afterEach(() => obterMock.mockReset());
+  afterEach(() => {
+    obterMock.mockReset();
+    reativarMock.mockReset();
+  });
+
+  it("mostra a data da vacancia a partir do encerramento do vinculo", async () => {
+    renderNaFicha();
+
+    expect(
+      await screen.findByText("Gabriel Nascimento Arantes"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Data da vacância")).toBeInTheDocument();
+    expect(screen.getByText("01/04/2021")).toBeInTheDocument();
+  });
 
   it("abre a confirmacao de reativacao e cancela sem sair da ficha", async () => {
     const confirmacao = await abrirConfirmacao();
@@ -132,14 +157,14 @@ describe("AtualizacaoServidorVacanciado", () => {
     ).toBeInTheDocument();
   });
 
-  it("reativa o perfil e mostra o sucesso na busca de vacancia", async () => {
+  it("reativa o perfil e mostra o sucesso na busca de servidor ativo", async () => {
     await confirmarReativacao(await abrirConfirmacao());
 
     expect(
       await screen.findByRole("dialog", { name: "Perfil reativado!" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(CAMINHOS.cadastroAtualizacaoVacancia),
+      screen.getByText(CAMINHOS.cadastroAtualizacaoRF),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("dialog", { name: "Reativar perfil" }),
@@ -147,6 +172,10 @@ describe("AtualizacaoServidorVacanciado", () => {
   });
 
   it("mantem a confirmacao aberta quando a reativacao falha", async () => {
+    reativarMock.mockReturnValue({
+      response: Promise.reject(new Error("falha")),
+      abort: jest.fn(),
+    });
     await confirmarReativacao(await abrirConfirmacao(RF_INEXISTENTE));
 
     expect(

@@ -31,6 +31,9 @@ describe("URL", () => {
     expect(URL.historicoAtualizacoes("1234567")).toBe(
       "/api/v1/locus/servidores/1234567/historico-atualizacoes/",
     );
+    expect(URL.reativar("1234567")).toBe(
+      "/api/v1/locus/servidores/1234567/reativar/",
+    );
   });
 });
 
@@ -490,32 +493,59 @@ describe("criarHistoricoAtualizacao", () => {
 });
 
 describe("reativarServidor", () => {
-  afterEach(() => window.history.pushState({}, "", "/"));
-
-  it("monta a URL de reativacao pelo RF", () => {
-    expect(URL.reativar("1234567")).toBe(
-      "/api/v1/servidores/1234567/reativar/",
-    );
+  beforeEach(() => {
+    httpMock.post.mockReset();
   });
 
-  it("resolve a reativacao", async () => {
-    await expect(reativarServidor("1234567").response).resolves.toEqual({
-      sucesso: true,
-      mensagem: "O perfil do servidor foi reativado.",
+  it("envia o POST de reativacao pelo RF", async () => {
+    httpMock.post.mockResolvedValueOnce({
+      data: {
+        nome: "Maria",
+        registro_funcional: "1234567",
+        cpf: "12345678901",
+        realocado: false,
+        liminar: false,
+        remocao: false,
+      },
     });
+
+    const servidor = await reativarServidor("1234567").response;
+
+    expect(httpMock.post).toHaveBeenCalledWith(
+      "/api/v1/locus/servidores/1234567/reativar/",
+      undefined,
+      expect.any(Object),
+    );
+    expect(servidor.registro_funcional).toBe("1234567");
   });
 
-  it("rejeita quando o servidor nao existe", async () => {
+  it("converte 404 em ServidorNaoEncontradoError", async () => {
+    const { AxiosError } = await import("axios");
+    httpMock.post.mockRejectedValueOnce(
+      new AxiosError("Not Found", "ERR_BAD_REQUEST", undefined, undefined, {
+        status: 404,
+        data: {},
+        statusText: "Not Found",
+        headers: {},
+        config: {} as never,
+      }),
+    );
+
     await expect(reativarServidor("0000000").response).rejects.toBeInstanceOf(
       ServidorNaoEncontradoError,
     );
   });
 
-  it("simula erro com ?erro=1", async () => {
-    window.history.pushState({}, "", "/?erro=1");
+  it("permite cancelar a reativacao", () => {
+    httpMock.post.mockResolvedValueOnce({
+      data: {
+        nome: "Maria",
+        registro_funcional: "1234567",
+        cpf: "12345678901",
+      },
+    });
+    const { abort } = reativarServidor("1234567");
 
-    await expect(reativarServidor("1234567").response).rejects.toThrow(
-      "Erro simulado na reativação do servidor",
-    );
+    expect(() => abort()).not.toThrow();
   });
 });

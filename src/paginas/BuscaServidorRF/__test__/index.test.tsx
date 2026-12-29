@@ -1,6 +1,7 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, type InitialEntry } from "react-router-dom";
+import { ROTULO_FECHAR_MODAL } from "@/componentes/ModalBase";
 import { LayoutBase } from "@/componentes/layout/LayoutBase";
 import { CAMINHOS } from "@/rotas/caminhos";
 import { simularBuscaDeServidoresNoHttp } from "@/testes/mockPesquisarServidores";
@@ -11,9 +12,9 @@ beforeEach(() => {
   simularBuscaDeServidoresNoHttp();
 });
 
-function renderNaCasca() {
+function renderNaCasca(rota: InitialEntry = CAMINHOS.cadastroAtualizacaoRF) {
   return render(
-    <ComProvedores rota={CAMINHOS.cadastroAtualizacaoRF}>
+    <ComProvedores rota={rota}>
       <Routes>
         <Route element={<LayoutBase />}>
           <Route
@@ -251,3 +252,77 @@ describe("BuscaServidorRF (integração com a casca)", () => {
     ).not.toBeInTheDocument();
   });
 });
+
+describe("modal de perfil reativado", () => {
+  const RF_REATIVADO = "1234567";
+  const BUSCA_COM_RF_REATIVADO: InitialEntry = {
+    pathname: CAMINHOS.cadastroAtualizacaoRF,
+    state: { rfReativado: RF_REATIVADO },
+  };
+
+  function modalSucesso(): Promise<HTMLElement> {
+    return screen.findByRole("dialog", { name: "Perfil reativado!" });
+  }
+
+  function aguardarFechar(): Promise<void> {
+    return waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "Perfil reativado!" }),
+      ).not.toBeInTheDocument(),
+    );
+  }
+
+  it("nao abre sem uma reativacao", () => {
+    renderNaCasca();
+
+    expect(
+      screen.queryByRole("dialog", { name: "Perfil reativado!" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("abre ao chegar da reativacao e fecha sem sair da busca", async () => {
+    renderNaCasca(BUSCA_COM_RF_REATIVADO);
+    const sucesso = await modalSucesso();
+
+    expect(within(sucesso).getByText("“pesquisar por RF”").tagName).toBe(
+      "STRONG",
+    );
+
+    await userEvent.click(
+      within(sucesso).getByRole("button", { name: "Fechar" }),
+    );
+
+    await aguardarFechar();
+    expect(
+      screen.getByRole("heading", {
+        name: "Atualização por registro funcional (RF)",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("fecha pelo X sem sair da busca", async () => {
+    renderNaCasca(BUSCA_COM_RF_REATIVADO);
+
+    await userEvent.click(
+      within(await modalSucesso()).getByRole("button", {
+        name: ROTULO_FECHAR_MODAL,
+      }),
+    );
+
+    await aguardarFechar();
+  });
+
+  it("fecha o modal ao pesquisar por RF e deixa o campo vazio", async () => {
+    renderNaCasca(BUSCA_COM_RF_REATIVADO);
+
+    await userEvent.click(
+      within(await modalSucesso()).getByRole("button", {
+        name: "Pesquisar por RF",
+      }),
+    );
+
+    await aguardarFechar();
+    expect(campoBusca()).toHaveValue("");
+  });
+});
+

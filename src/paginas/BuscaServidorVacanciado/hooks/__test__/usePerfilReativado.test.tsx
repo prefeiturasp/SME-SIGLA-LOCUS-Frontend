@@ -24,7 +24,7 @@ function montarHook(entrada: InitialEntry) {
       <ComProvedores rota={entrada}>
         <Routes>
           <Route
-            path={CAMINHOS.cadastroAtualizacaoVacancia}
+            path={CAMINHOS.cadastroAtualizacaoRF}
             element={
               <>
                 {children}
@@ -32,7 +32,6 @@ function montarHook(entrada: InitialEntry) {
               </>
             }
           />
-          <Route path={CAMINHOS.cadastroAtualizacaoRF} element={<Sonda />} />
         </Routes>
       </ComProvedores>
     ),
@@ -42,7 +41,7 @@ function montarHook(entrada: InitialEntry) {
 
 function entradaComRfReativado(): InitialEntry {
   return {
-    pathname: CAMINHOS.cadastroAtualizacaoVacancia,
+    pathname: CAMINHOS.cadastroAtualizacaoRF,
     search: "?status=1",
     hash: "#topo",
     state: { rfReativado: RF },
@@ -51,7 +50,7 @@ function entradaComRfReativado(): InitialEntry {
 
 describe("usePerfilReativado", () => {
   it("fica fechado sem RF reativado na navegacao", () => {
-    const result = montarHook(CAMINHOS.cadastroAtualizacaoVacancia);
+    const result = montarHook(CAMINHOS.cadastroAtualizacaoRF);
 
     expect(result.current.aberto).toBe(false);
   });
@@ -63,14 +62,14 @@ describe("usePerfilReativado", () => {
     await waitFor(() =>
       expect(
         screen.getByText(
-          `${CAMINHOS.cadastroAtualizacaoVacancia}?status=1#topo null`,
+          `${CAMINHOS.cadastroAtualizacaoRF}?status=1#topo null`,
         ),
       ).toBeInTheDocument(),
     );
     expect(result.current.aberto).toBe(true);
   });
 
-  it("fecha sem sair da busca de vacancia", () => {
+  it("fecha sem sair da busca de servidor ativo", () => {
     const result = montarHook(entradaComRfReativado());
 
     act(() => result.current.fechar());
@@ -78,15 +77,11 @@ describe("usePerfilReativado", () => {
     expect(result.current.aberto).toBe(false);
   });
 
-  it("leva para a busca por RF com o RF reativado preenchido", () => {
+  it("fecha o modal ao pesquisar por RF sem preencher o campo", () => {
     const result = montarHook(entradaComRfReativado());
 
     act(() => result.current.pesquisarPorRF());
 
-    expect(
-      screen.getByText(
-        `${CAMINHOS.cadastroAtualizacaoRF} {"termoBusca":"${RF}"}`,
-      ),
-    ).toBeInTheDocument();
+    expect(result.current.aberto).toBe(false);
   });
 });

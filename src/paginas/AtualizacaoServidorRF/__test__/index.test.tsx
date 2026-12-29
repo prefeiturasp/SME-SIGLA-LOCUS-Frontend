@@ -5,8 +5,10 @@ import { LayoutBase } from "@/componentes/layout/LayoutBase";
 import {
   CAMINHOS,
   caminhoAtualizacaoRegistroFuncional,
+  caminhoAtualizacaoVacanciaServidor,
 } from "@/rotas/caminhos";
 import {
+  atualizarServidorAtivo,
   obterHistoricoAtualizacoes,
   obterServidorAtivo,
 } from "@/servicos/recursos/servidores";
@@ -19,11 +21,13 @@ jest.mock("@/servicos/recursos/servidores", () => {
     ...real,
     obterServidorAtivo: jest.fn(),
     obterHistoricoAtualizacoes: jest.fn(),
+    atualizarServidorAtivo: jest.fn(),
   };
 });
 
 const obterMock = jest.mocked(obterServidorAtivo);
 const obterHistoricoMock = jest.mocked(obterHistoricoAtualizacoes);
+const patchMock = jest.mocked(atualizarServidorAtivo);
 
 const HISTORICO_API = [
   {
@@ -78,6 +82,10 @@ function renderNaCasca(rf = "1234567") {
             path={CAMINHOS.cadastroAtualizacaoRegistroFuncional}
             element={<AtualizacaoServidorRF />}
           />
+          <Route
+            path={CAMINHOS.cadastroAtualizacaoVacanciaServidor}
+            element={<p>Detalhe do servidor vacanciado</p>}
+          />
         </Route>
       </Routes>
     </ComProvedores>,
@@ -94,11 +102,16 @@ describe("AtualizacaoServidorRF", () => {
       response: Promise.resolve(HISTORICO_API),
       abort: jest.fn(),
     });
+    patchMock.mockReturnValue({
+      response: Promise.resolve(SERVIDOR_API),
+      abort: jest.fn(),
+    });
   });
 
   afterEach(() => {
     obterMock.mockReset();
     obterHistoricoMock.mockReset();
+    patchMock.mockReset();
   });
 
   it("renderiza o cadastro dentro do layout", async () => {
@@ -295,5 +308,74 @@ describe("AtualizacaoServidorRF", () => {
     await userEvent.click(screen.getByRole("switch", { name: "Liminar" }));
 
     expect(screen.getByRole("button", { name: "Salvar" })).toBeEnabled();
+  });
+
+  it("salva alteracoes sem vacancia e permanece na ficha ativa", async () => {
+    renderNaCasca();
+
+    expect(
+      await screen.findByText("Gabriel Nascimento Arantes"),
+    ).toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /Informações adicionais/ }),
+    );
+    await userEvent.click(screen.getByRole("switch", { name: "Liminar" }));
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    await waitFor(() =>
+      expect(patchMock).toHaveBeenCalledWith("1234567", { liminar: true }),
+    );
+    expect(
+      await screen.findByText("A atualização foi registrada."),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Detalhe do servidor vacanciado"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("vacancia o perfil e redireciona ao detalhe do servidor vacanciado", async () => {
+    patchMock.mockReturnValue({
+      response: Promise.resolve({
+        ...SERVIDOR_API,
+        data_encerramento_vinculo: "2026-12-01",
+      }),
+      abort: jest.fn(),
+    });
+    renderNaCasca();
+
+    expect(
+      await screen.findByText("Gabriel Nascimento Arantes"),
+    ).toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /Encerramento do vínculo/ }),
+    );
+    const campo = document.getElementById(
+      "data-escolha-encerramento",
+    ) as HTMLInputElement;
+    await userEvent.click(campo);
+    const celula = await waitFor(() => {
+      const dia = document.querySelector(
+        ".ant-picker-dropdown:not(.ant-picker-dropdown-hidden) .ant-picker-cell-in-view",
+      );
+      expect(dia).toBeTruthy();
+      return dia as HTMLElement;
+    });
+    const dataEncerramento = celula.getAttribute("title") as string;
+    await userEvent.click(celula);
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    await waitFor(() =>
+      expect(patchMock).toHaveBeenCalledWith("1234567", {
+        data_encerramento_vinculo: dataEncerramento,
+      }),
+    );
+    expect(
+      await screen.findByText("Detalhe do servidor vacanciado"),
+    ).toBeInTheDocument();
+    expect(
+      caminhoAtualizacaoVacanciaServidor("1234567"),
+    ).toBe("/cadastro/atualizacao/vacancia-servidor/1234567");
   });
 });

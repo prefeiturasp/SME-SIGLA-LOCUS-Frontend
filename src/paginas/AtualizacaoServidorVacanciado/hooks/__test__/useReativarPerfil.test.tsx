@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { act, renderHook, screen } from "@testing-library/react";
+import { act, renderHook, screen, waitFor } from "@testing-library/react";
 import {
   Route,
   Routes,
@@ -7,9 +7,16 @@ import {
   useNavigationType,
 } from "react-router-dom";
 import { CAMINHOS, caminhoAtualizacaoVacanciaServidor } from "@/rotas/caminhos";
-import * as servico from "@/servicos/recursos/servidores";
+import { reativarServidor } from "@/servicos/recursos/servidores";
 import { ComProvedores } from "@/testes/renderizarComTema";
 import { useReativarPerfil } from "../useReativarPerfil";
+
+jest.mock("@/servicos/recursos/servidores", () => {
+  const real = jest.requireActual("@/servicos/recursos/servidores");
+  return { ...real, reativarServidor: jest.fn() };
+});
+
+const reativarMock = jest.mocked(reativarServidor);
 
 const RF_EXISTENTE = "1234567";
 const RF_INEXISTENTE = "0000000";
@@ -31,7 +38,7 @@ function montarHook(rf = RF_EXISTENTE) {
             element={children}
           />
           <Route
-            path={CAMINHOS.cadastroAtualizacaoVacancia}
+            path={CAMINHOS.cadastroAtualizacaoRF}
             element={<DestinoBusca />}
           />
         </Routes>
@@ -41,8 +48,50 @@ function montarHook(rf = RF_EXISTENTE) {
   return result;
 }
 
+const SERVIDOR_REATIVADO = {
+  nome: "Maria",
+  registro_funcional: RF_EXISTENTE,
+  cpf: "12345678901",
+  cl: "",
+  vinculo: "",
+  cargo_atual: "",
+  codigo_cargo: "",
+  situacao_funcional: "",
+  atividade: "",
+  data_retorno_afastamento: null,
+  tipo_vaga_ocupada: "",
+  realocado: false,
+  lotacao_codigo_eol: "",
+  lotacao_tipo_ue: "",
+  lotacao_dre: "",
+  lotacao_nome_ue: "",
+  tipo_lotacao: "",
+  exercicio_codigo_eol: "",
+  exercicio_tipo_ue: "",
+  exercicio_dre: "",
+  exercicio_nome_ue: "",
+  readaptacao_tipo_laudo: "",
+  readaptacao_atividade: "",
+  classificacao_geral: "",
+  classificacao_nna: "",
+  classificacao_pcd: "",
+  data_convocacao: null,
+  data_escolha: null,
+  data_nomeacao: null,
+  data_encerramento_vinculo: null,
+  liminar: false,
+  remocao: false,
+};
+
 describe("useReativarPerfil", () => {
-  afterEach(() => jest.restoreAllMocks());
+  beforeEach(() => {
+    reativarMock.mockReturnValue({
+      response: Promise.resolve(SERVIDOR_REATIVADO),
+      abort: jest.fn(),
+    });
+  });
+
+  afterEach(() => reativarMock.mockReset());
 
   it("abre e fecha o modal de confirmacao", () => {
     const result = montarHook();
@@ -55,7 +104,6 @@ describe("useReativarPerfil", () => {
   });
 
   it("reativa e substitui a ficha pela busca com o RF reativado", async () => {
-    const reativar = jest.spyOn(servico, "reativarServidor");
     const result = montarHook();
 
     act(() => result.current.abrirModal());
@@ -63,13 +111,17 @@ describe("useReativarPerfil", () => {
       await result.current.confirmarReativacao();
     });
 
-    expect(reativar).toHaveBeenCalledWith(RF_EXISTENTE);
+    expect(reativarMock).toHaveBeenCalledWith(RF_EXISTENTE);
     expect(
       screen.getByText(`REPLACE {"rfReativado":"${RF_EXISTENTE}"}`),
     ).toBeInTheDocument();
   });
 
   it("mantem o modal aberto e avisa quando a reativacao falha", async () => {
+    reativarMock.mockReturnValue({
+      response: Promise.reject(new Error("falha")),
+      abort: jest.fn(),
+    });
     const result = montarHook(RF_INEXISTENTE);
 
     act(() => result.current.abrirModal());
@@ -86,8 +138,8 @@ describe("useReativarPerfil", () => {
     ).toBeInTheDocument();
   });
 
-  it("ignora o fechamento enquanto a reativacao esta em andamento", () => {
-    jest.spyOn(servico, "reativarServidor").mockReturnValue({
+  it("ignora o fechamento enquanto a reativacao esta em andamento", async () => {
+    reativarMock.mockReturnValue({
       response: new Promise(() => {}),
       abort: () => {},
     });
@@ -97,7 +149,7 @@ describe("useReativarPerfil", () => {
     act(() => {
       void result.current.confirmarReativacao();
     });
-    expect(result.current.reativando).toBe(true);
+    await waitFor(() => expect(result.current.reativando).toBe(true));
 
     act(() => result.current.fecharModal());
 

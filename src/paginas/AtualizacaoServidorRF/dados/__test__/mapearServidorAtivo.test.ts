@@ -3,6 +3,7 @@ import type { ServidorAtivo } from "@/servicos/recursos/servidores";
 import {
   apenasCamposAlterados,
   converterServidorAtivoEmForm,
+  perfilVaiFicarVacanciado,
   prepararCamposEditaveisParaEnvio,
 } from "../mapearServidorAtivo";
 
@@ -93,5 +94,15 @@ describe("mapearServidorAtivo", () => {
 
     expect(payload.data_escolha).toBe("2023-07-15");
     expect(payload.data_encerramento_vinculo).toBe("2023-01-01");
+  });
+
+  it("marca o perfil como vacanciado quando o PATCH leva a data de encerramento", () => {
+    expect(
+      perfilVaiFicarVacanciado({ data_encerramento_vinculo: "2026-04-01" }),
+    ).toBe(true);
+    expect(perfilVaiFicarVacanciado({ liminar: true })).toBe(false);
+    expect(
+      perfilVaiFicarVacanciado({ data_encerramento_vinculo: null }),
+    ).toBe(false);
   });
 });
