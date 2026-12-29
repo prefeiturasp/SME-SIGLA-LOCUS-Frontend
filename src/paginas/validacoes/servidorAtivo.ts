@@ -1,39 +1,10 @@
 import dayjs, { type Dayjs } from "dayjs";
 import { z } from "zod";
-import {
-  opcoesAtividade,
-  opcoesAtividadeReadaptacao,
-  opcoesSituacaoCargoBase,
-  opcoesTipoLaudo,
-  opcoesTipoLotacao,
-  opcoesTipoVaga,
-} from "@/paginas/AtualizacaoServidorRF/dados/dadosEstaticos";
 import { MENSAGENS_VALIDACAO } from "./registrarUnidadeEducacional";
 
-const MENSAGEM_VALOR_INVALIDO = "Valor inválido";
-
-function escolhaPermitida(opcoes: { value: string }[], obrigatorio: boolean) {
-  const permitidos = new Set(opcoes.map((opcao) => opcao.value));
-
-  return z.string().superRefine((valor, contexto) => {
-    if (!valor) {
-      if (obrigatorio) {
-        contexto.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: MENSAGENS_VALIDACAO.campoObrigatorio,
-        });
-      }
-      return;
-    }
-
-    if (!permitidos.has(valor)) {
-      contexto.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: MENSAGEM_VALOR_INVALIDO,
-      });
-    }
-  });
-}
+const escolhaObrigatoria = z
+  .string()
+  .min(1, MENSAGENS_VALIDACAO.campoObrigatorio);
 
 const dataOpcional = z.custom<Dayjs | null>(
   (valor) =>
@@ -66,15 +37,15 @@ export const formServidorAtivoSchema = z.object({
   cpf: z.string(),
   cargoAtual: z.string(),
   codigoCargo: z.string(),
-  situacaoCargoBase: escolhaPermitida(opcoesSituacaoCargoBase, true),
-  atividade: escolhaPermitida(opcoesAtividade, true),
-  tipoVaga: escolhaPermitida(opcoesTipoVaga, true),
+  situacaoCargoBase: escolhaObrigatoria,
+  atividade: escolhaObrigatoria,
+  tipoVaga: escolhaObrigatoria,
   dataRetorno: dataOpcional,
   realocado: z.boolean(),
   abaUnidade: z.enum(["lotacao", "exercicio"]),
   lotacao: unidadeSchema,
   exercicio: unidadeSchema,
-  tipoLotacao: escolhaPermitida(opcoesTipoLotacao, true),
+  tipoLotacao: escolhaObrigatoria,
   classificacaoGeral: z.string(),
   classificacaoNna: z.string(),
   classificacaoPcd: z.string(),
@@ -83,8 +54,8 @@ export const formServidorAtivoSchema = z.object({
   dataNomeacao: dataOpcional,
   liminar: z.boolean(),
   remocao: z.boolean(),
-  tipoLaudo: escolhaPermitida(opcoesTipoLaudo, false),
-  atividadeReadaptacao: escolhaPermitida(opcoesAtividadeReadaptacao, false),
+  tipoLaudo: z.string(),
+  atividadeReadaptacao: z.string(),
   dataEncerramentoVinculo: dataOpcional,
 });
 

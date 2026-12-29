@@ -1,14 +1,15 @@
 import { Col, DatePicker, Form, Row, Switch, Typography } from "antd";
 import { Controller, useFormContext } from "react-hook-form";
 import { SelectForm } from "@/estilos";
-import { opcoesAtividade, opcoesTipoVaga } from "../dados/dadosEstaticos";
 import type { FormServidorAtivo } from "../dados/mapearServidorAtivo";
 import { RealocadoSecao } from "../Estilos";
+import { useGetOpcoesServidor } from "../hooks/useGetOpcoesServidor";
 
 const { Text } = Typography;
 
 export function CardAtividade() {
   const { control } = useFormContext<FormServidorAtivo>();
+  const { data: opcoes } = useGetOpcoesServidor();
 
   return (
     <Row gutter={16}>
@@ -27,7 +28,7 @@ export function CardAtividade() {
                 aria-label="Atividade"
                 placeholder="Selecione"
                 value={field.value || undefined}
-                options={opcoesAtividade}
+                options={opcoes?.atividade}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
               />
@@ -77,7 +78,7 @@ export function CardAtividade() {
                 aria-label="Tipo de vaga ocupada"
                 placeholder="Selecione"
                 value={field.value || undefined}
-                options={opcoesTipoVaga}
+                options={opcoes?.tipo_vaga_ocupada}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
               />

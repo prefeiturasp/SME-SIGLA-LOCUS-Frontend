@@ -49,54 +49,6 @@ function opcoes(rotulos: string[]) {
   return rotulos.map((rotulo) => ({ value: rotulo, label: rotulo }));
 }
 
-export const opcoesSituacaoCargoBase = [
-  { value: "ATIVO", label: "Ativo" },
-  { value: "AFASTADO", label: "Afastado" },
-  { value: "EM_EXERCICIO", label: "Em exercício" },
-  { value: "ENCERRADO", label: "Encerrado" },
-];
-
-export const opcoesAtividade = [
-  { value: "REGÊNCIA", label: "Regência" },
-  { value: "AFASTADO", label: "Afastado" },
-  { value: "CARGO_ALT", label: "Cargo alt" },
-  { value: "CIEJA_REGÊNCIA", label: "CIEJA regência" },
-  { value: "CMCT", label: "CMCT" },
-  { value: "COORD_UAB", label: "Coord UAB" },
-  { value: "ENTIDADE", label: "Entidade" },
-  { value: "LAUDO_MÉDICO", label: "Laudo médico" },
-  { value: "POSL", label: "POSL" },
-  { value: "PROJ_EM_EMEBS", label: "Proj em EMEBS" },
-  { value: "PAP", label: "PAP" },
-];
-
-export const opcoesTipoVaga = [
-  { value: "VAGA_DEFINITIVA", label: "Vaga definitiva" },
-  { value: "VAGA_PRECÁRIA", label: "Vaga precária" },
-  { value: "VAGA_OCUPADA", label: "Vaga ocupada" },
-];
-
-export const opcoesTipoLotacao = [
-  { value: "DEFINITIVA", label: "Definitiva" },
-  { value: "PRECÁRIA", label: "Precária" },
-];
-
-export const opcoesTipoLaudo = [
-  { value: "TEMPORÁRIO", label: "Temporário" },
-  { value: "TRABALHO", label: "Trabalho" },
-  { value: "DEFINITIVO", label: "Definitivo" },
-  { value: "GRUPO", label: "Grupo" },
-];
-
-export const opcoesAtividadeReadaptacao = [
-  { value: "DOCENTE", label: "Docente" },
-  { value: "APOIO_À_EQUIPE_GESTORA", label: "Apoio à equipe gestora" },
-  {
-    value: "APOIO_À_SECRETARIA_ESCOLAR_E_FAMÍLIAS",
-    label: "Apoio à secretaria escolar e famílias",
-  },
-];
-
 export const opcoesMotivoAtualizacao = opcoes([
   "Afastamento por cargo eletivo",
   "Afastamento fora da SME",

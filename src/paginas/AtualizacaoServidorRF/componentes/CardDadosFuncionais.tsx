@@ -1,8 +1,8 @@
 import { Col, Form, Row } from "antd";
 import { Controller, useFormContext } from "react-hook-form";
 import { InputForm, SelectForm } from "@/estilos";
-import { opcoesSituacaoCargoBase } from "../dados/dadosEstaticos";
 import type { FormServidorAtivo } from "../dados/mapearServidorAtivo";
+import { useGetOpcoesServidor } from "../hooks/useGetOpcoesServidor";
 
 const CAMPOS_SOMENTE_LEITURA = [
   {
@@ -23,6 +23,7 @@ const CAMPOS_SOMENTE_LEITURA = [
 
 export function CardDadosFuncionais() {
   const { control, watch } = useFormContext<FormServidorAtivo>();
+  const { data: opcoes } = useGetOpcoesServidor();
 
   return (
     <Row gutter={16}>
@@ -53,7 +54,7 @@ export function CardDadosFuncionais() {
                 aria-label="Situação funcional do cargo base"
                 placeholder="Selecione"
                 value={field.value || undefined}
-                options={opcoesSituacaoCargoBase}
+                options={opcoes?.situacao_funcional}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
               />
