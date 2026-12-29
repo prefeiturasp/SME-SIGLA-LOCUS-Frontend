@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { useNotificacao } from "@/hooks/useNotificacao";
@@ -7,11 +7,13 @@ import {
   CAMPOS_API_PARA_FORM,
   formServidorAtivoSchema,
 } from "@/paginas/validacoes/servidorAtivo";
+import { caminhoAtualizacaoVacanciaServidor } from "@/rotas/caminhos";
 import { ErroCadastroDesatualizado } from "@/servicos/recursos/servidores";
 import { mapearHistoricoAtualizacao } from "../dados/mapearHistoricoAtualizacao";
 import {
   apenasCamposAlterados,
   converterServidorAtivoEmForm,
+  perfilVaiFicarVacanciado,
   prepararCamposEditaveisParaEnvio,
   type FormServidorAtivo,
 } from "../dados/mapearServidorAtivo";
@@ -25,6 +27,7 @@ import {
 
 export function useDetalheServidor(): DetalheServidor {
   const { rf = "" } = useParams();
+  const navigate = useNavigate();
   const notificacao = useNotificacao();
 
   const getServidor = useGetServidorAtivo(rf);
@@ -70,15 +73,22 @@ export function useDetalheServidor(): DetalheServidor {
         }
 
         try {
+          const perfilVacanciado = perfilVaiFicarVacanciado(camposAlterados);
           const cadastroAtualizado =
             await patchServidor.mutateAsync(camposAlterados);
-          aplicarCadastro(
-            converterServidorAtivoEmForm(cadastroAtualizado),
-          );
           notificacao.sucesso({
             titulo: "Sucesso!",
             texto: "A atualização foi registrada.",
           });
+
+          if (perfilVacanciado) {
+            navigate(caminhoAtualizacaoVacanciaServidor(rf), { replace: true });
+            return;
+          }
+
+          aplicarCadastro(
+            converterServidorAtivoEmForm(cadastroAtualizado),
+          );
         } catch (erro) {
           if (erro instanceof ErroCadastroDesatualizado) {
             notificacao.erro({
@@ -110,7 +120,7 @@ export function useDetalheServidor(): DetalheServidor {
         });
       },
     )();
-  }, [aplicarCadastro, form, notificacao, patchServidor]);
+  }, [aplicarCadastro, form, navigate, notificacao, patchServidor, rf]);
 
   const formCarregado = getServidor.data
     ? converterServidorAtivoEmForm(getServidor.data)

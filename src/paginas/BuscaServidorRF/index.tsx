@@ -1,6 +1,8 @@
 import { CabecalhoPagina } from "@/componentes/CabecalhoPagina";
+import { ModalBase } from "@/componentes/ModalBase";
 import { PaginaErro } from "@/componentes/PaginaErro";
 import { ConteudoPagina } from "@/estilos";
+import { usePerfilReativado } from "@/paginas/BuscaServidorVacanciado/hooks/usePerfilReativado";
 import { CardBuscarServidor } from "./componentes/CardBuscarServidor";
 import { useAtualizacaoRegistroFuncional } from "./hooks/useAtualizacaoRegistroFuncional";
 
@@ -15,6 +17,7 @@ export function BuscaServidorRF() {
     selecionarServidor,
     buscarServidor,
   } = useAtualizacaoRegistroFuncional();
+  const perfilReativado = usePerfilReativado();
 
   return (
     <>
@@ -42,6 +45,23 @@ export function BuscaServidorRF() {
           />
         ) : null}
       </ConteudoPagina>
+
+      <ModalBase
+        aberto={perfilReativado.aberto}
+        titulo="Perfil reativado!"
+        mensagem={
+          <>
+            Você pode conferir ou atualizar as informações do servidor clicando
+            em <strong>“pesquisar por RF”</strong>.
+          </>
+        }
+        textoAcaoSecundaria="Pesquisar por RF"
+        aoAcaoSecundaria={perfilReativado.pesquisarPorRF}
+        textoConfirmar="Fechar"
+        confirmarPrimario
+        aoConfirmar={perfilReativado.fechar}
+        aoCancelar={perfilReativado.fechar}
+      />
     </>
   );
 }

@@ -1,6 +1,7 @@
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import ReplayOutlinedIcon from "@mui/icons-material/ReplayOutlined";
 import { Alert, Button, Spin } from "antd";
+import type { Dayjs } from "dayjs";
 import { FormProvider } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
 import { CabecalhoPagina } from "@/componentes/CabecalhoPagina";
@@ -20,10 +21,9 @@ import { useReativarPerfil } from "./hooks/useReativarPerfil";
 
 const DATA_VAZIA = "00/00/0000";
 
-const DATAS_VACANCIA = [
-  { rotulo: "Data da vacância", valor: DATA_VAZIA },
-  { rotulo: "Data da publicação no D.O", valor: DATA_VAZIA },
-] as const;
+function formatarDataVacancia(data: Dayjs | null) {
+  return data ? data.format("DD/MM/YYYY") : DATA_VAZIA;
+}
 
 export function AtualizacaoServidorVacanciado() {
   const { rf = "" } = useParams();
@@ -94,7 +94,18 @@ export function AtualizacaoServidorVacanciado() {
                 servidor={{ ...dadosServidor.servidor, situacao: "Vacanciado" }}
                 rotuloCargo="Último cargo"
                 varianteSituacao="neutro"
-                lateral={DATAS_VACANCIA.map((data) => (
+                lateral={[
+                  {
+                    rotulo: "Data da vacância",
+                    valor: formatarDataVacancia(
+                      dadosServidor.dataEncerramentoVinculo,
+                    ),
+                  },
+                  {
+                    rotulo: "Data da publicação no D.O",
+                    valor: DATA_VAZIA,
+                  },
+                ].map((data) => (
                   <CampoIdentificacao key={data.rotulo} $semQuebra>
                     <RotuloCampo>{data.rotulo}</RotuloCampo>
                     <ValorCampo>{data.valor}</ValorCampo>

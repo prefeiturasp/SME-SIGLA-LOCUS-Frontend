@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import {
-  CAMINHOS,
-  type EstadoNavegacaoBuscaServidor,
-  type EstadoNavegacaoVacancia,
-} from "@/rotas/caminhos";
+import { type EstadoNavegacaoVacancia } from "@/rotas/caminhos";
 
 export interface EstadoPerfilReativado {
   aberto: boolean;
@@ -26,9 +22,8 @@ export function usePerfilReativado(): EstadoPerfilReativado {
   const fechar = useCallback(() => setRfReativado(undefined), []);
 
   const pesquisarPorRF = useCallback(() => {
-    const estado: EstadoNavegacaoBuscaServidor = { termoBusca: rfReativado };
-    navigate(CAMINHOS.cadastroAtualizacaoRF, { state: estado });
-  }, [navigate, rfReativado]);
+    setRfReativado(undefined);
+  }, []);
 
   return useMemo(
     () => ({ aberto: Boolean(rfReativado), fechar, pesquisarPorRF }),

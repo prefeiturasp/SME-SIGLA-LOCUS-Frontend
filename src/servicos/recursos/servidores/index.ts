@@ -1,11 +1,6 @@
 import type { AxiosRequestConfig } from "axios";
 import { isAxiosError } from "axios";
-import { servidoresExemplo } from "@/paginas/BuscaServidorRF/dados/dadosEstaticos";
 import { http } from "@/servicos/http";
-import {
-  respostaOperacaoSchema,
-  type RespostaOperacao,
-} from "../unidadesEducacionais/tipos";
 import {
   ErroCadastroDesatualizado,
   listaPaginadaRelatorioSchema,
@@ -34,7 +29,7 @@ export const URL = {
   servidor: (rf: string) =>
     `/api/v1/locus/servidores/${encodeURIComponent(rf)}/`,
   reativar: (rf: string) =>
-    `/api/v1/servidores/${encodeURIComponent(rf)}/reativar/`,
+    `/api/v1/locus/servidores/${encodeURIComponent(rf)}/reativar/`,
   historicoAtualizacoes: (rf: string) =>
     `/api/v1/locus/servidores/${encodeURIComponent(rf)}/historico-atualizacoes/`,
 };
@@ -267,31 +262,19 @@ export const atualizarServidorAtivo = (
   return { response, abort: () => controlador.abort() };
 };
 
-function deveSimularErroReativacao(): boolean {
-  if (typeof window === "undefined") return false;
-  return new URLSearchParams(window.location.search).get("erro") === "1";
-}
-
 export const reativarServidor = (
   rf: string,
-  _axiosRequestConfig?: AxiosRequestConfig,
+  axiosRequestConfig?: AxiosRequestConfig,
 ) => {
   const controlador = new AbortController();
 
-  const response: Promise<RespostaOperacao> = Promise.resolve().then(() => {
-    if (deveSimularErroReativacao()) {
-      throw new Error("Erro simulado na reativação do servidor");
-    }
-
-    if (!servidoresExemplo.some((servidor) => servidor.rf === rf)) {
-      throw new ServidorNaoEncontradoError();
-    }
-
-    return respostaOperacaoSchema.parse({
-      sucesso: true,
-      mensagem: "O perfil do servidor foi reativado.",
-    });
-  });
+  const response: Promise<ServidorAtivo> = http
+    .post(URL.reativar(rf), undefined, {
+      ...axiosRequestConfig,
+      signal: axiosRequestConfig?.signal ?? controlador.signal,
+    })
+    .then((resposta) => servidorAtivoSchema.parse(resposta.data))
+    .catch(tratarServidorInexistente);
 
   return { response, abort: () => controlador.abort() };
 };

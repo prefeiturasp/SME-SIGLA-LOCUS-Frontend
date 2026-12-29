@@ -138,3 +138,11 @@ export function apenasCamposAlterados(
   }
   return alterados;
 }
+
+/** PATCH com data de encerramento em servidor ativo vacancia o perfil. */
+export function perfilVaiFicarVacanciado(
+  camposAlterados: Record<string, string | boolean | null>,
+): boolean {
+  const dataEncerramento = camposAlterados.data_encerramento_vinculo;
+  return typeof dataEncerramento === "string" && dataEncerramento.length > 0;
+}
