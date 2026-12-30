@@ -13,6 +13,7 @@ import {
   listaHistoricoAtualizacoesSchema,
   listaPaginadaServidoresSchema,
   listaServidoresSchema,
+  opcoesServidorSchema,
   payloadHistoricoAtualizacaoSchema,
   ServidorNaoEncontradoError,
   servidorAtivoSchema,
@@ -20,6 +21,7 @@ import {
   type ConsultaServidores,
   type PaginaServidores,
   type HistoricoAtualizacao,
+  type OpcoesServidor,
   type PayloadHistoricoAtualizacao,
   type ServidorAtivo,
   type ServidorResumo,
@@ -31,6 +33,7 @@ export type TipoBuscaServidores = "ativos" | "vacanciados";
 
 export const URL = {
   servidores: () => `/api/v1/locus/servidores/`,
+  opcoes: () => `/api/v1/locus/servidores/opcoes/`,
   servidor: (rf: string) =>
     `/api/v1/locus/servidores/${encodeURIComponent(rf)}/`,
   reativar: (rf: string) =>
@@ -198,6 +201,11 @@ export const obterServidorAtivo = (
 
   return { response, abort: () => controlador.abort() };
 };
+
+export const obterOpcoesServidor = (): Promise<OpcoesServidor> =>
+  http
+    .get(URL.opcoes())
+    .then((resposta) => opcoesServidorSchema.parse(resposta.data));
 
 function tratarServidorInexistente(erro: unknown): never {
   if (isAxiosError(erro) && erro.response?.status === 404) {

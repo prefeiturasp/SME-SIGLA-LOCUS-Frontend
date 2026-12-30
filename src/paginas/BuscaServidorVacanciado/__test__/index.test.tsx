@@ -12,14 +12,22 @@ import { ROTULO_FECHAR_MODAL } from "@/componentes/ModalBase";
 import { AtualizacaoServidorVacanciado } from "@/paginas/AtualizacaoServidorVacanciado";
 import { BuscaServidorRF } from "@/paginas/BuscaServidorRF";
 import { CAMINHOS, caminhoAtualizacaoVacanciaServidor } from "@/rotas/caminhos";
-import { obterServidorAtivo } from "@/servicos/recursos/servidores";
+import {
+  obterOpcoesServidor,
+  obterServidorAtivo,
+} from "@/servicos/recursos/servidores";
+import { OPCOES_SERVIDOR } from "@/testes/mockOpcoesServidor";
 import { simularBuscaDeServidoresNoHttp } from "@/testes/mockPesquisarServidores";
 import { ComProvedores } from "@/testes/renderizarComTema";
 import { BuscaServidorVacanciado } from "../index";
 
 jest.mock("@/servicos/recursos/servidores", () => {
   const real = jest.requireActual("@/servicos/recursos/servidores");
-  return { ...real, obterServidorAtivo: jest.fn() };
+  return {
+    ...real,
+    obterServidorAtivo: jest.fn(),
+    obterOpcoesServidor: jest.fn(),
+  };
 });
 
 const obterMock = jest.mocked(obterServidorAtivo);
@@ -61,6 +69,7 @@ const SERVIDOR_API = {
 
 beforeEach(() => {
   simularBuscaDeServidoresNoHttp();
+  jest.mocked(obterOpcoesServidor).mockResolvedValue(OPCOES_SERVIDOR);
   obterMock.mockImplementation((rf: string) => ({
     response: Promise.resolve({
       ...SERVIDOR_API,

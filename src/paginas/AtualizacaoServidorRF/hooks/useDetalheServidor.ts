@@ -17,6 +17,7 @@ import {
 } from "../dados/mapearServidorAtivo";
 import type { DetalheServidor } from "./type";
 import { useGetHistoricoAtualizacoes } from "./useGetHistoricoAtualizacoes";
+import { useGetOpcoesServidor } from "./useGetOpcoesServidor";
 import { useGetServidorAtivo } from "./useGetServidorAtivo";
 import {
   extrairErrosDeValidacao,
@@ -28,6 +29,7 @@ export function useDetalheServidor(): DetalheServidor {
   const notificacao = useNotificacao();
 
   const getServidor = useGetServidorAtivo(rf);
+  const getOpcoes = useGetOpcoesServidor();
   const patchServidor = usePatchServidorAtivo(rf);
   const [painelHistoricoAberto, setPainelHistoricoAberto] = useState(false);
   const getHistorico = useGetHistoricoAtualizacoes(rf, painelHistoricoAberto);
@@ -132,24 +134,25 @@ export function useDetalheServidor(): DetalheServidor {
     dadosServidor: formAtual.servidor
       ? formAtual
       : formCarregado,
-    formPronto: Boolean(formAtual.servidor),
+    formPronto: Boolean(formAtual.servidor && getOpcoes.data),
     historico: (getHistorico.data ?? []).map(mapearHistoricoAtualizacao),
     painelHistoricoAberto,
     abrirPainelHistorico: () => setPainelHistoricoAberto(true),
     fecharPainelHistorico: () => setPainelHistoricoAberto(false),
-    carregando: getServidor.isLoading,
+    carregando: getServidor.isLoading || getOpcoes.isLoading,
     carregandoHistorico: getHistorico.isLoading || getHistorico.isFetching,
     erroHistorico: getHistorico.isError
       ? "Não conseguimos carregar o histórico. Por favor, tente novamente!"
       : undefined,
     salvando: patchServidor.isPending,
     possuiAlteracoes,
-    erroCarregamento: getServidor.isError
+    erroCarregamento: getServidor.isError || getOpcoes.isError
       ? "Não conseguimos carregar o cadastro. Por favor, tente novamente!"
       : undefined,
     salvar,
     recarregar: () => {
       void getServidor.refetch();
+      void getOpcoes.refetch();
     },
   };
 }

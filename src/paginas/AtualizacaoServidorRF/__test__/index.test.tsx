@@ -8,8 +8,10 @@ import {
 } from "@/rotas/caminhos";
 import {
   obterHistoricoAtualizacoes,
+  obterOpcoesServidor,
   obterServidorAtivo,
 } from "@/servicos/recursos/servidores";
+import { OPCOES_SERVIDOR } from "@/testes/mockOpcoesServidor";
 import { ComProvedores } from "@/testes/renderizarComTema";
 import { AtualizacaoServidorRF } from "../index";
 
@@ -18,11 +20,13 @@ jest.mock("@/servicos/recursos/servidores", () => {
   return {
     ...real,
     obterServidorAtivo: jest.fn(),
+    obterOpcoesServidor: jest.fn(),
     obterHistoricoAtualizacoes: jest.fn(),
   };
 });
 
 const obterMock = jest.mocked(obterServidorAtivo);
+const obterOpcoesMock = jest.mocked(obterOpcoesServidor);
 const obterHistoricoMock = jest.mocked(obterHistoricoAtualizacoes);
 
 const HISTORICO_API = [
@@ -90,6 +94,7 @@ describe("AtualizacaoServidorRF", () => {
       response: Promise.resolve(SERVIDOR_API),
       abort: jest.fn(),
     });
+    obterOpcoesMock.mockResolvedValue(OPCOES_SERVIDOR);
     obterHistoricoMock.mockReturnValue({
       response: Promise.resolve(HISTORICO_API),
       abort: jest.fn(),
@@ -98,6 +103,7 @@ describe("AtualizacaoServidorRF", () => {
 
   afterEach(() => {
     obterMock.mockReset();
+    obterOpcoesMock.mockReset();
     obterHistoricoMock.mockReset();
   });
 
@@ -279,6 +285,34 @@ describe("AtualizacaoServidorRF", () => {
         "Ao informar a data, esta pessoa aparecerá somente em Vacância.",
       ),
     ).toBeInTheDocument();
+  });
+
+  it("lista no select as opcoes vindas do backend", async () => {
+    renderNaCasca();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: /Atividade atual/ }),
+    );
+    await userEvent.click(screen.getByRole("combobox", { name: "Atividade" }));
+
+    expect(await screen.findByTitle("POED")).toBeInTheDocument();
+    expect(obterOpcoesMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("permite tentar novamente quando as opcoes falham", async () => {
+    obterOpcoesMock.mockRejectedValueOnce(new Error("offline"));
+    renderNaCasca();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Tentar novamente" }),
+    );
+
+    expect(
+      await screen.findByRole("button", { name: /Dados funcionais/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Tentar novamente" }),
+    ).not.toBeInTheDocument();
   });
 
   it("habilita salvar somente depois de alterar o cadastro", async () => {

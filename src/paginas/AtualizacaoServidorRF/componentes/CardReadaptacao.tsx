@@ -1,27 +1,25 @@
 import { Col, Form, Row } from "antd";
 import { Controller, useFormContext } from "react-hook-form";
 import { SelectForm } from "@/estilos";
-import {
-  opcoesAtividadeReadaptacao,
-  opcoesTipoLaudo,
-} from "../dados/dadosEstaticos";
 import type { FormServidorAtivo } from "../dados/mapearServidorAtivo";
+import { useGetOpcoesServidor } from "../hooks/useGetOpcoesServidor";
 
 const CAMPOS_READAPTACAO = [
   {
     nome: "tipoLaudo",
     rotulo: "Tipo de laudo",
-    opcoes: opcoesTipoLaudo,
+    campoApi: "readaptacao_tipo_laudo",
   },
   {
     nome: "atividadeReadaptacao",
     rotulo: "Atividade",
-    opcoes: opcoesAtividadeReadaptacao,
+    campoApi: "readaptacao_atividade",
   },
 ] as const;
 
 export function CardReadaptacao() {
   const { control } = useFormContext<FormServidorAtivo>();
+  const { data: opcoes } = useGetOpcoesServidor();
 
   return (
     <Row gutter={16}>
@@ -41,7 +39,7 @@ export function CardReadaptacao() {
                   aria-label={campo.rotulo}
                   placeholder="Selecione"
                   value={field.value || undefined}
-                  options={[...campo.opcoes]}
+                  options={opcoes?.[campo.campoApi]}
                   onChange={field.onChange}
                   onBlur={field.onBlur}
                 />

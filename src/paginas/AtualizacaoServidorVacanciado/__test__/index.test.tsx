@@ -3,13 +3,21 @@ import userEvent from "@testing-library/user-event";
 import { Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { BuscaServidorVacanciado } from "@/paginas/BuscaServidorVacanciado";
 import { CAMINHOS, caminhoAtualizacaoVacanciaServidor } from "@/rotas/caminhos";
-import { obterServidorAtivo } from "@/servicos/recursos/servidores";
+import {
+  obterOpcoesServidor,
+  obterServidorAtivo,
+} from "@/servicos/recursos/servidores";
+import { OPCOES_SERVIDOR } from "@/testes/mockOpcoesServidor";
 import { ComProvedores } from "@/testes/renderizarComTema";
 import { AtualizacaoServidorVacanciado } from "../index";
 
 jest.mock("@/servicos/recursos/servidores", () => {
   const real = jest.requireActual("@/servicos/recursos/servidores");
-  return { ...real, obterServidorAtivo: jest.fn() };
+  return {
+    ...real,
+    obterServidorAtivo: jest.fn(),
+    obterOpcoesServidor: jest.fn(),
+  };
 });
 
 const obterMock = jest.mocked(obterServidorAtivo);
@@ -101,6 +109,7 @@ async function confirmarReativacao(confirmacao: HTMLElement) {
 
 describe("AtualizacaoServidorVacanciado", () => {
   beforeEach(() => {
+    jest.mocked(obterOpcoesServidor).mockResolvedValue(OPCOES_SERVIDOR);
     obterMock.mockReturnValue({
       response: Promise.resolve(SERVIDOR_API),
       abort: jest.fn(),

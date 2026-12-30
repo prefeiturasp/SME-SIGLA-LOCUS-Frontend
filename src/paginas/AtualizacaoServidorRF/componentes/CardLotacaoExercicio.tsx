@@ -1,9 +1,10 @@
 import { Col, ConfigProvider, Form, Row } from "antd";
 import { Controller, useFormContext } from "react-hook-form";
 import { InputForm, SelectForm } from "@/estilos";
-import { opcoesTipoLotacao, type AbaUnidade } from "../dados/dadosEstaticos";
+import type { AbaUnidade } from "../dados/dadosEstaticos";
 import type { FormServidorAtivo } from "../dados/mapearServidorAtivo";
 import { AlternadorUnidade } from "../Estilos";
+import { useGetOpcoesServidor } from "../hooks/useGetOpcoesServidor";
 
 const OPCOES_ABA = [
   { label: "Unidade de lotação", value: "lotacao" },
@@ -13,6 +14,7 @@ const OPCOES_ABA = [
 export function CardLotacaoExercicio() {
   const { control, setValue, watch } =
     useFormContext<FormServidorAtivo>();
+  const { data: opcoes } = useGetOpcoesServidor();
   const aba = watch("abaUnidade");
   const unidade = watch(aba);
 
@@ -82,7 +84,7 @@ export function CardLotacaoExercicio() {
                   aria-label="Tipo de lotação"
                   placeholder="Selecione"
                   value={field.value || undefined}
-                  options={opcoesTipoLotacao}
+                  options={opcoes?.tipo_lotacao}
                   onChange={field.onChange}
                   onBlur={field.onBlur}
                 />

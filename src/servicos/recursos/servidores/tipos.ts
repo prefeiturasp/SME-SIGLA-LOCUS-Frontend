@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { opcaoSelecaoSchema } from "../unidadesEducacionais/tipos";
 
 export const servidorResumoSchema = z.object({
   rf: z.string(),
@@ -62,6 +63,18 @@ export const servidorAtivoSchema = z.object({
   atualizado_em: z.string().optional(),
 });
 export type ServidorAtivo = z.infer<typeof servidorAtivoSchema>;
+
+const listaOpcoesSchema = z.array(opcaoSelecaoSchema);
+
+export const opcoesServidorSchema = z.object({
+  situacao_funcional: listaOpcoesSchema,
+  atividade: listaOpcoesSchema,
+  tipo_vaga_ocupada: listaOpcoesSchema,
+  tipo_lotacao: listaOpcoesSchema,
+  readaptacao_tipo_laudo: listaOpcoesSchema,
+  readaptacao_atividade: listaOpcoesSchema,
+});
+export type OpcoesServidor = z.infer<typeof opcoesServidorSchema>;
 
 const linksPaginacaoSchema = z
   .object({
